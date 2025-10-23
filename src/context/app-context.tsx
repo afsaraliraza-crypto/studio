@@ -34,7 +34,7 @@ interface AppContextType {
   tokens: Token[];
   addToken: (token: Omit<Token, 'id' | 'tokenNo' | 'date'>) => void;
   updateToken: (id: string, token: Omit<Token, 'id'>) => void;
-  getNextTokenNo: () => number;
+  getNextTokenNo: (doctorId: string) => number;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -67,10 +67,13 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     return `RMC-${String(nextMrnNumber).padStart(3, '0')}`;
   };
 
-  const getNextTokenNo = (currentTokens: Token[] = tokens): number => {
+  const getNextTokenNo = (doctorId: string, currentTokens: Token[] = tokens): number => {
+    if (!doctorId) return 0;
     const today = format(new Date(), 'yyyy-MM-dd');
-    const todayTokens = currentTokens.filter(t => format(new Date(t.date), 'yyyy-MM-dd') === today);
-    return todayTokens.length + 1;
+    const todayDoctorTokens = currentTokens.filter(t => 
+      format(new Date(t.date), 'yyyy-MM-dd') === today && t.doctorId === doctorId
+    );
+    return todayDoctorTokens.length + 1;
   };
 
   useEffect(() => {
@@ -220,7 +223,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   
   const addToken = (token: Omit<Token, 'id' | 'tokenNo' | 'date'>) => {
     setTokens(prev => {
-        const tokenNo = getNextTokenNo(prev);
+        const tokenNo = getNextTokenNo(token.doctorId, prev);
         const newToken = { ...token, id: String(Date.now()), tokenNo, date: new Date().toISOString() };
         return [...prev, newToken];
     });
@@ -260,7 +263,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     tokens,
     addToken,
     updateToken,
-    getNextTokenNo: () => getNextTokenNo(),
+    getNextTokenNo: (doctorId: string) => getNextTokenNo(doctorId),
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

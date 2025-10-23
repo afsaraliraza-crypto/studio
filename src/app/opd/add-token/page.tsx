@@ -48,9 +48,10 @@ export default function AddTokenPage() {
   
   useEffect(() => {
     if (!editingToken) {
-      setNextTokenNo(getNextTokenNo());
+      // Update next token number whenever the selected doctor changes
+      setNextTokenNo(getNextTokenNo(formData.doctorId));
     }
-  }, [tokens, editingToken, getNextTokenNo]);
+  }, [formData.doctorId, tokens, editingToken, getNextTokenNo]);
 
   useEffect(() => {
     if (tokenToPrint) {
@@ -90,6 +91,8 @@ export default function AddTokenPage() {
       });
       return;
     }
+    
+    const tokenNumberForToast = editingToken ? editingToken.tokenNo : getNextTokenNo(formData.doctorId);
 
     if (editingToken) {
       updateToken(editingToken.id, {
@@ -106,7 +109,7 @@ export default function AddTokenPage() {
       addToken(formData);
       toast({
         title: 'Token Added',
-        description: `Token #${nextTokenNo} has been successfully generated.`,
+        description: `Token #${tokenNumberForToast} has been successfully generated.`,
         className: 'bg-secondary text-secondary-foreground'
       });
     }
@@ -174,12 +177,12 @@ export default function AddTokenPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="tokenNo">Token No.</Label>
-                    <Input id="tokenNo" value={editingToken ? editingToken.tokenNo : nextTokenNo} readOnly className="bg-muted" />
+                    <Input id="tokenNo" value={editingToken ? editingToken.tokenNo : (nextTokenNo || '')} readOnly className="bg-muted" />
                   </div>
 
                   <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="doctorId">Doctor</Label>
-                    <Select onValueChange={(value) => handleSelectChange('doctorId', value)} value={formData.doctorId}>
+                    <Select onValueChange={(value) => handleSelectChange('doctorId', value)} value={formData.doctorId} disabled={!!editingToken}>
                         <SelectTrigger id="doctorId">
                             <SelectValue placeholder="Select doctor" />
                         </SelectTrigger>
