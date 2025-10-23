@@ -97,10 +97,14 @@ export default function MakePrescription() {
                   key={product.id}
                   onSelect={() => handleSelectProduct(product)}
                   value={`${product.productName} ${product.genericName}`}
+                  className="flex justify-between items-center"
                 >
-                  <div>
+                  <div className="flex items-baseline">
                     <div className="font-medium">{product.productName}</div>
-                    <div className="text-sm text-muted-foreground">{product.genericName}</div>
+                    <div className="text-sm text-muted-foreground ml-2">{product.genericName}</div>
+                  </div>
+                  <div className="text-sm text-gray-500">
+                    Stock: <span className='font-semibold'>{product.stock}</span>
                   </div>
                 </CommandItem>
               ))}
@@ -120,7 +124,6 @@ export default function MakePrescription() {
                     <TableHeader>
                         <TableRow>
                           <TableHead>Product</TableHead>
-                          <TableHead>Qty</TableHead>
                           <TableHead className="w-[50px] text-right">Action</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -131,9 +134,7 @@ export default function MakePrescription() {
                               <TableCell>
                                 <div className="font-medium">{item.product.productName}</div>
                                 <div className="text-sm text-muted-foreground">{item.product.genericName}</div>
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 mt-2">
                                   <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => handleQuantityChange(item.product.id, item.quantity - 1)} disabled={item.quantity <= 1}>-</Button>
                                   <span className="font-bold text-blue-800 w-4 text-center">{item.quantity}</span>
                                   <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => handleQuantityChange(item.product.id, item.quantity + 1)} disabled={item.quantity >= item.product.stock}>+</Button>
@@ -148,7 +149,7 @@ export default function MakePrescription() {
                         ))
                         ) : (
                         <TableRow>
-                            <TableCell colSpan={3} className="h-24 text-center">
+                            <TableCell colSpan={2} className="h-24 text-center">
                             No products added yet.
                             </TableCell>
                         </TableRow>
