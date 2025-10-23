@@ -123,6 +123,27 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
         </tbody>
       </table>
 
+      <hr style={hrStyle} />
+
+      <table style={{...tableStyle, textAlign: 'center'}}>
+        <thead>
+          <tr>
+            <th>SPO2</th>
+            <th>RBS</th>
+            <th>Hb</th>
+            <th>Uric Acid</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{token.spo2 || ''}</td>
+            <td>{token.rbs || ''}</td>
+            <td>{token.hb || ''}</td>
+            <td>{token.uricAcid || ''}</td>
+          </tr>
+        </tbody>
+      </table>
+
       <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '10px' }}>
         <p style={{ margin: 0 }}>*** This is a computer generated slip ***</p>
         <p style={{ margin: 0 }}>Thank you for visiting Rehmat Medical Center</p>
