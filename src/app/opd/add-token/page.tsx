@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
@@ -36,6 +37,14 @@ export default function AddTokenPage() {
   const [nextTokenNo, setNextTokenNo] = useState(0);
   const [editingToken, setEditingToken] = useState<Token | null>(null);
   const [tokenToPrint, setTokenToPrint] = useState<Token | null>(null);
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
   
   useEffect(() => {
     if (!editingToken) {
@@ -160,8 +169,8 @@ export default function AddTokenPage() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="date">Date</Label>
-                    <Input id="date" value={editingToken ? format(new Date(editingToken.date), 'PPP') : format(new Date(), 'PPP')} readOnly className="bg-muted" />
+                    <Label htmlFor="date">Date & Time</Label>
+                    <Input id="date" value={editingToken ? format(new Date(editingToken.date), 'PPP p') : format(currentTime, 'PPP p')} readOnly className="bg-muted" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="tokenNo">Token No.</Label>
@@ -301,3 +310,5 @@ export default function AddTokenPage() {
     </main>
   );
 }
+
+    
