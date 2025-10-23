@@ -7,7 +7,6 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Search } from 'lucide-react';
 import { Button } from './ui/button';
-import DosageSuggestionDialog from './dosage-suggestion-dialog';
 
 export default function ProductList() {
   const { products, showZeroStock } = useAppContext();
@@ -47,9 +46,7 @@ export default function ProductList() {
               <TableHead>Stock</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Pack Size</TableHead>
-              <TableHead>Price</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>AI</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -70,7 +67,6 @@ export default function ProductList() {
                   </TableCell>
                   <TableCell>{product.category}</TableCell>
                   <TableCell>{product.packSize}</TableCell>
-                  <TableCell>Rs. {product.price.toFixed(2)}</TableCell>
                   <TableCell>
                     {product.status === 'short-expiry' ? (
                         <Button
@@ -90,14 +86,11 @@ export default function ProductList() {
                         </Button>
                     )}
                   </TableCell>
-                  <TableCell>
-                    <DosageSuggestionDialog productName={product.productName} />
-                  </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={9} className="h-24 text-center">
+                <TableCell colSpan={7} className="h-24 text-center">
                   No products found.
                 </TableCell>
               </TableRow>

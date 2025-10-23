@@ -62,109 +62,111 @@ export default function Settings() {
   }
 
   return (
-    <div className="space-y-8 max-w-2xl">
-      <Card>
-        <CardHeader>
-          <CardTitle>Display Settings</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between">
-            <Label htmlFor="show-zero-stock" className="text-base">
-              Show items with zero stock
-            </Label>
-            <Switch
-              id="show-zero-stock"
-              checked={showZeroStock}
-              onCheckedChange={setShowZeroStock}
-            />
-          </div>
-        </CardContent>
-      </Card>
-      
-      <Card>
-        <CardHeader>
-            <CardTitle>Database Management</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
-            <p className="text-muted-foreground">Import data from a file.</p>
-            <Button onClick={() => setIsImportDialogOpen(true)}>
-              <Upload className="mr-2 h-4 w-4" />
-              Import Data
-            </Button>
-            <ImportDialog isOpen={isImportDialogOpen} onOpenChange={setIsImportDialogOpen} />
-          </div>
-          <div className="flex items-center justify-between">
-            <p className="text-muted-foreground">Permanently delete the entire database.</p>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="destructive">
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  Delete Database
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete all
-                    product data from your browser's storage.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
-                    Yes, delete it
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </div>
-        </CardContent>
-      </Card>
-      
-      <Card>
-        <CardHeader>
-            <CardTitle>Product Status</CardTitle>
-        </CardHeader>
-        <CardContent>
-            <div className="flex items-center justify-between">
-                <p className="text-muted-foreground">Mark products with short expiry.</p>
-                <Button onClick={() => setIsShortExpiryDialogOpen(true)} variant="outline">
-                    <AlertTriangle className="mr-2 h-4 w-4 text-amber-500" />
-                    Manage Short Expiry
-                </Button>
-                <ShortExpiryDialog isOpen={isShortExpiryDialogOpen} onOpenChange={setIsShortExpiryDialogOpen} />
-            </div>
-        </CardContent>
-      </Card>
-
-
-      <Card>
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="space-y-8">
+        <Card>
           <CardHeader>
-              <CardTitle>Security</CardTitle>
+            <CardTitle>Display Settings</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="show-zero-stock" className="text-base">
+                Show items with zero stock
+              </Label>
+              <Switch
+                id="show-zero-stock"
+                checked={showZeroStock}
+                onCheckedChange={setShowZeroStock}
+              />
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+              <CardTitle>Database Management</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <h4 className="font-semibold">Change Password</h4>
-            <div className='space-y-2'>
-                <Label htmlFor="old-password">Old Password</Label>
-                <Input id="old-password" type="password" value={oldPassword} onChange={e => setOldPassword(e.target.value)} />
+            <div className="flex items-center justify-between">
+              <p className="text-muted-foreground">Import data from a file.</p>
+              <Button onClick={() => setIsImportDialogOpen(true)}>
+                <Upload className="mr-2 h-4 w-4" />
+                Import Data
+              </Button>
+              <ImportDialog isOpen={isImportDialogOpen} onOpenChange={setIsImportDialogOpen} />
             </div>
-            <div className='space-y-2'>
-                <Label htmlFor="new-password">New Password</Label>
-                <Input id="new-password" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+            <div className="flex items-center justify-between">
+              <p className="text-muted-foreground">Permanently delete the database.</p>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive">
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Delete Database
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This action cannot be undone. This will permanently delete all
+                      product data from your browser's storage.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+                      Yes, delete it
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
-            <div className='space-y-2'>
-                <Label htmlFor="confirm-password">Confirm New Password</Label>
-                <Input id="confirm-password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
-            </div>
-            <Button onClick={handleChangePassword}>
-                <KeyRound className="mr-2 h-4 w-4" />
-                Change Password
-            </Button>
           </CardContent>
-      </Card>
+        </Card>
+      </div>
 
+      <div className='space-y-8'>
+        <Card>
+          <CardHeader>
+              <CardTitle>Product Status</CardTitle>
+          </CardHeader>
+          <CardContent>
+              <div className="flex items-center justify-between">
+                  <p className="text-muted-foreground">Mark products with short expiry.</p>
+                  <Button onClick={() => setIsShortExpiryDialogOpen(true)} variant="outline">
+                      <AlertTriangle className="mr-2 h-4 w-4 text-amber-500" />
+                      Manage Short Expiry
+                  </Button>
+                  <ShortExpiryDialog isOpen={isShortExpiryDialogOpen} onOpenChange={setIsShortExpiryDialogOpen} />
+              </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Security</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <h4 className="font-semibold">Change Password</h4>
+              <div className='space-y-2'>
+                  <Label htmlFor="old-password">Old Password</Label>
+                  <Input id="old-password" type="password" value={oldPassword} onChange={e => setOldPassword(e.target.value)} />
+              </div>
+              <div className='space-y-2'>
+                  <Label htmlFor="new-password">New Password</Label>
+                  <Input id="new-password" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+              </div>
+              <div className='space-y-2'>
+                  <Label htmlFor="confirm-password">Confirm New Password</Label>
+                  <Input id="confirm-password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
+              </div>
+              <Button onClick={handleChangePassword}>
+                  <KeyRound className="mr-2 h-4 w-4" />
+                  Change Password
+              </Button>
+            </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
