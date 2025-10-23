@@ -115,7 +115,7 @@ export default function AddTokenPage() {
                     <Input id="tokenNo" value={nextTokenNo} readOnly className="bg-muted" />
                   </div>
 
-                  <div className="space-y-2 md:col-span-2">
+                  <div className="space-y-2">
                     <Label htmlFor="doctorId">Doctor</Label>
                     <Select onValueChange={(value) => handleSelectChange('doctorId', value)} value={formData.doctorId}>
                         <SelectTrigger id="doctorId">
@@ -129,7 +129,7 @@ export default function AddTokenPage() {
                     </Select>
                   </div>
                   
-                  <div className="space-y-2 md:col-span-2">
+                  <div className="space-y-2">
                     <Label htmlFor="patientId">Patient</Label>
                     <Select onValueChange={(value) => handleSelectChange('patientId', value)} value={formData.patientId}>
                         <SelectTrigger id="patientId">
@@ -191,7 +191,6 @@ export default function AddTokenPage() {
                                 <TableHead className='py-2'>Date</TableHead>
                                 <TableHead className='py-2'>Patient</TableHead>
                                 <TableHead className='py-2'>Doctor</TableHead>
-                                <TableHead className='py-2'>BP</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -201,11 +200,10 @@ export default function AddTokenPage() {
                                     <TableCell className='py-1.5'>{format(new Date(token.date), 'dd/MM/yy')}</TableCell>
                                     <TableCell className='py-1.5'>{getPatientName(token.patientId)}</TableCell>
                                     <TableCell className='py-1.5'>{getDoctorName(token.doctorId)}</TableCell>
-                                    <TableCell className='py-1.5'>{token.bp}</TableCell>
                                 </TableRow>
                             )) : (
                                 <TableRow>
-                                    <TableCell colSpan={5} className="text-center">No tokens generated today.</TableCell>
+                                    <TableCell colSpan={4} className="text-center">No tokens generated today.</TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
