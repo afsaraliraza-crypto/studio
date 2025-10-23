@@ -12,7 +12,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface PrescriptionItem {
   product: Product;
-  quantity: number;
 }
 
 export default function MakePrescription() {
@@ -32,7 +31,7 @@ export default function MakePrescription() {
   
   const handleSelectProduct = (product: Product) => {
     if (product.stock > 0) {
-      setPrescriptionItems([...prescriptionItems, { product, quantity: 1 }]);
+      setPrescriptionItems([...prescriptionItems, { product }]);
     }
     setSearchTerm('');
   };
@@ -41,27 +40,15 @@ export default function MakePrescription() {
     setPrescriptionItems(prescriptionItems.filter(item => item.product.id !== productId));
   };
 
-  const handleQuantityChange = (productId: string, newQuantity: number) => {
-    const item = prescriptionItems.find(i => i.product.id === productId);
-    if (!item) return;
-
-    if (newQuantity > 0 && newQuantity <= item.product.stock) {
-      setPrescriptionItems(
-        prescriptionItems.map(i =>
-          i.product.id === productId ? { ...i, quantity: newQuantity } : i
-        )
-      );
-    }
-  };
-
   const handleFinalizePrescription = () => {
     if (prescriptionItems.length === 0) {
       toast({ title: 'Prescription is empty', variant: 'destructive' });
       return;
     }
     
+    // Assuming quantity of 1 for each item for stock update
     prescriptionItems.forEach(item => {
-      updateStock(item.product.id, item.quantity);
+      updateStock(item.product.id, 1);
     });
     
     toast({
@@ -131,15 +118,15 @@ export default function MakePrescription() {
                         {prescriptionItems.length > 0 ? (
                         prescriptionItems.map(item => (
                             <TableRow key={item.product.id}>
-                              <TableCell className="py-2 px-4 text-sm">
-                                <div className="font-medium">
-                                    {item.product.productName}
-                                    <span className="text-xs text-muted-foreground ml-2">{item.product.genericName}</span>
+                              <TableCell className="py-0.5 px-2 text-[11px]">
+                                <div>
+                                    <span className="font-medium">{item.product.productName}</span>
+                                    <span className="text-muted-foreground ml-2">{item.product.genericName}</span>
                                 </div>
                               </TableCell>
-                              <TableCell className="py-2 px-4 text-right">
-                                <Button variant="ghost" size="icon" onClick={() => handleRemoveProduct(item.product.id)} className="text-destructive hover:text-destructive h-8 w-8">
-                                  <Trash2 className="h-4 w-4"/>
+                              <TableCell className="py-0.5 px-2 text-right">
+                                <Button variant="ghost" size="icon" onClick={() => handleRemoveProduct(item.product.id)} className="text-destructive hover:text-destructive h-5 w-5">
+                                  <Trash2 className="h-3 w-3"/>
                                 </Button>
                               </TableCell>
                             </TableRow>
