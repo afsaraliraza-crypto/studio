@@ -18,6 +18,10 @@ interface AppContextType {
   setSettingsPassword: React.Dispatch<React.SetStateAction<string>>;
   isSettingsAuthenticated: boolean;
   setSettingsAuthenticated: React.Dispatch<React.SetStateAction<boolean>>;
+  opdSettingsPassword: string;
+  setOpdSettingsPassword: React.Dispatch<React.SetStateAction<string>>;
+  isOpdSettingsAuthenticated: boolean;
+  setOpdSettingsAuthenticated: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -27,6 +31,8 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   const [showZeroStock, setShowZeroStock] = useState<boolean>(true);
   const [settingsPassword, setSettingsPassword] = useState<string>('0000');
   const [isSettingsAuthenticated, setSettingsAuthenticated] = useState<boolean>(false);
+  const [opdSettingsPassword, setOpdSettingsPassword] = useState<string>('0000');
+  const [isOpdSettingsAuthenticated, setOpdSettingsAuthenticated] = useState<boolean>(false);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -49,6 +55,13 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
         setSettingsPassword(JSON.parse(storedPassword));
       } else {
         localStorage.setItem('settingsPassword', JSON.stringify('0000'));
+      }
+      
+      const storedOpdPassword = localStorage.getItem('opdSettingsPassword');
+      if (storedOpdPassword) {
+        setOpdSettingsPassword(JSON.parse(storedOpdPassword));
+      } else {
+        localStorage.setItem('opdSettingsPassword', JSON.stringify('0000'));
       }
 
     } catch (error) {
@@ -88,6 +101,16 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     }
   }, [settingsPassword, isInitialized]);
 
+  useEffect(() => {
+    if (isInitialized) {
+        try {
+            localStorage.setItem('opdSettingsPassword', JSON.stringify(opdSettingsPassword));
+        } catch (error) {
+            console.error("Failed to save opdSettingsPassword to localStorage", error);
+        }
+    }
+    }, [opdSettingsPassword, isInitialized]);
+
 
   const importSampleData = () => {
     setProducts(sampleProducts);
@@ -111,9 +134,18 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
 
   const updateProductStatus = (productIds: string[], status: 'short-expiry' | undefined) => {
     setProducts(prevProducts =>
-      prevProducts.map(p =>
-        productIds.includes(p.id) ? { ...p, status: status } : p
-      )
+      prevProducts.map(p => {
+        if (productIds.includes(p.id)) {
+            return { ...p, status: status };
+        }
+        // If a product was previously 'short-expiry' but is not in the current selection, clear its status
+        if (p.status === 'short-expiry' && !productIds.includes(p.id)) {
+            const newProd = {...p};
+            delete newProd.status;
+            return newProd;
+        }
+        return p;
+      })
     );
   };
 
@@ -130,7 +162,11 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     settingsPassword,
     setSettingsPassword,
     isSettingsAuthenticated,
-    setSettingsAuthenticated
+    setSettingsAuthenticated,
+    opdSettingsPassword,
+    setOpdSettingsPassword,
+    isOpdSettingsAuthenticated,
+    setOpdSettingsAuthenticated
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
