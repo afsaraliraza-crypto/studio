@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Search } from 'lucide-react';
+import { Button } from './ui/button';
 
 export default function ProductList() {
   const { products, showZeroStock } = useAppContext();
@@ -43,6 +44,7 @@ export default function ProductList() {
               <TableHead>Stock</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Pack Size</TableHead>
+              <TableHead>Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -63,11 +65,20 @@ export default function ProductList() {
                   </TableCell>
                   <TableCell>{product.category}</TableCell>
                   <TableCell>{product.packSize}</TableCell>
+                  <TableCell>
+                    <Button
+                        variant={product.stock > 0 ? 'secondary' : 'destructive'}
+                        size="sm"
+                        className={`cursor-default ${product.stock > 0 ? 'bg-green-100 text-green-800 hover:bg-green-200' : ''}`}
+                    >
+                        {product.stock > 0 ? 'In Stock' : 'Out of Stock'}
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center">
+                <TableCell colSpan={7} className="h-24 text-center">
                   No products found.
                 </TableCell>
               </TableRow>
