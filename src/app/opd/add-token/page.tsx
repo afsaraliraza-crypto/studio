@@ -10,10 +10,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Ticket, List, Printer, Pencil } from 'lucide-react';
-import type { Patient, Token } from '@/lib/types';
+import type { Patient, Token, Doctor } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { format } from 'date-fns';
-import PrintToken from '@/components/print-token';
+import TokenReceipt from '@/components/token-receipt';
 
 const emptyToken: Omit<Token, 'id' | 'tokenNo' | 'date'> = {
   doctorId: '',
@@ -35,12 +35,26 @@ export default function AddTokenPage() {
   const [formData, setFormData] = useState<Omit<Token, 'id' | 'tokenNo' | 'date'>>(emptyToken);
   const [nextTokenNo, setNextTokenNo] = useState(0);
   const [editingToken, setEditingToken] = useState<Token | null>(null);
+  const [tokenToPrint, setTokenToPrint] = useState<Token | null>(null);
+  
+  const receiptRef = useRef(null);
 
   useEffect(() => {
     if (!editingToken) {
       setNextTokenNo(getNextTokenNo());
     }
   }, [tokens, editingToken, getNextTokenNo]);
+
+  useEffect(() => {
+    if (tokenToPrint) {
+      window.print();
+      setTokenToPrint(null);
+    }
+  }, [tokenToPrint]);
+
+  const handlePrintClick = (token: Token) => {
+    setTokenToPrint(token);
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -121,6 +135,7 @@ export default function AddTokenPage() {
   }, [tokens]);
   
   const getPatient = (patientId: string): Patient | undefined => patients.find(p => p.id === patientId);
+  const getDoctor = (doctorId: string): Doctor | undefined => doctors.find(d => d.id === doctorId);
 
 
   return (
@@ -253,14 +268,12 @@ export default function AddTokenPage() {
                                     <TableCell className='py-1.5'>{patient?.name}</TableCell>
                                     <TableCell className='py-1.5'>{doctor?.name}</TableCell>
                                     <TableCell className='py-1.5 text-right'>
-                                      <PrintToken 
-                                        token={token} 
-                                        patient={patient} 
-                                        doctor={doctor}
-                                      />
-                                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(token)}>
-                                            <Pencil className="h-4 w-4"/>
-                                        </Button>
+                                      <Button variant="ghost" size="icon" onClick={() => handlePrintClick(token)}>
+                                          <Printer className="h-4 w-4"/>
+                                      </Button>
+                                      <Button variant="ghost" size="icon" onClick={() => handleEditClick(token)}>
+                                          <Pencil className="h-4 w-4"/>
+                                      </Button>
                                     </TableCell>
                                 </TableRow>
                             )}) : (
@@ -275,6 +288,15 @@ export default function AddTokenPage() {
           </div>
         </div>
       </div>
+      {tokenToPrint && (
+        <div className="print-container">
+          <TokenReceipt 
+            token={tokenToPrint}
+            patient={getPatient(tokenToPrint.patientId)}
+            doctor={getDoctor(tokenToPrint.doctorId)}
+          />
+        </div>
+      )}
     </main>
   );
 }
