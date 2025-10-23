@@ -180,7 +180,7 @@ export default function AddTokenPage() {
                     <Input id="tokenNo" value={editingToken ? editingToken.tokenNo : (nextTokenNo || '')} readOnly className="bg-muted" />
                   </div>
 
-                  <div className="space-y-2 md:col-span-2">
+                  <div className="space-y-2">
                     <Label htmlFor="doctorId">Doctor</Label>
                     <Select onValueChange={(value) => handleSelectChange('doctorId', value)} value={formData.doctorId} disabled={!!editingToken}>
                         <SelectTrigger id="doctorId">
@@ -194,7 +194,7 @@ export default function AddTokenPage() {
                     </Select>
                   </div>
                   
-                  <div className="space-y-2 md:col-span-2">
+                  <div className="space-y-2">
                     <Label htmlFor="patientId">Patient</Label>
                     <Select onValueChange={(value) => handleSelectChange('patientId', value)} value={formData.patientId}>
                         <SelectTrigger id="patientId">
@@ -315,3 +315,5 @@ export default function AddTokenPage() {
     </main>
   );
 }
+
+    
