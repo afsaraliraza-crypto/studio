@@ -3,14 +3,12 @@
 import { useState, useMemo } from 'react';
 import { useAppContext } from '@/context/app-context';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { ChevronsUpDown, PlusCircle, Trash2 } from 'lucide-react';
+import { ChevronsUpDown, PlusCircle } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import DosageSuggestionDialog from './dosage-suggestion-dialog';
 
 interface PrescriptionItem {
   product: Product;
@@ -34,35 +32,6 @@ export default function MakePrescription() {
     }
     setOpen(false);
   };
-
-  const handleQuantityChange = (productId: string, quantity: number) => {
-    const product = allProducts.find(p => p.id === productId);
-    if (product && quantity > product.stock) {
-      toast({
-        title: 'Stock limit exceeded',
-        description: `Only ${product.stock} units of ${product.productName} are available.`,
-        variant: 'destructive',
-      });
-      quantity = product.stock;
-    }
-    if (quantity < 1) {
-      quantity = 1;
-    }
-    setPrescriptionItems(
-      prescriptionItems.map(item =>
-        item.product.id === productId ? { ...item, quantity } : item
-      )
-    );
-  };
-
-  const handleRemoveItem = (productId: string) => {
-    setPrescriptionItems(prescriptionItems.filter(item => item.product.id !== productId));
-  };
-
-  const total = useMemo(() =>
-    prescriptionItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0),
-    [prescriptionItems]
-  );
 
   const handleFinalizePrescription = () => {
     if (prescriptionItems.length === 0) {
@@ -120,8 +89,6 @@ export default function MakePrescription() {
           <TableHeader>
             <TableRow>
               <TableHead>Product</TableHead>
-              <TableHead className="w-[100px]">Quantity</TableHead>
-              <TableHead className="text-right w-[160px]">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -129,29 +96,11 @@ export default function MakePrescription() {
               prescriptionItems.map(item => (
                 <TableRow key={item.product.id}>
                   <TableCell className="font-medium">{item.product.productName}</TableCell>
-                  <TableCell>
-                    <Input
-                      type="number"
-                      value={item.quantity}
-                      onChange={e => handleQuantityChange(item.product.id, parseInt(e.target.value))}
-                      min="1"
-                      max={item.product.stock}
-                      className="w-20 h-9"
-                    />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <DosageSuggestionDialog productName={item.product.productName} />
-                      <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item.product.id)} className="text-destructive hover:text-destructive">
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={3} className="h-24 text-center">
+                <TableCell colSpan={1} className="h-24 text-center">
                   No products added to the prescription yet.
                 </TableCell>
               </TableRow>
@@ -160,10 +109,7 @@ export default function MakePrescription() {
         </Table>
       </div>
       
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t">
-        <div className="text-2xl font-bold">
-          Total: <span className="text-primary">${total.toFixed(2)}</span>
-        </div>
+      <div className="flex flex-col sm:flex-row justify-end items-center gap-4 pt-4 border-t">
         <Button size="lg" onClick={handleFinalizePrescription} disabled={prescriptionItems.length === 0}>
           <PlusCircle className="mr-2 h-5 w-5" />
           Finalize Prescription
