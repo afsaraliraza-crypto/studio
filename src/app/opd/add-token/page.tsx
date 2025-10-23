@@ -42,14 +42,15 @@ export default function AddTokenPage() {
   
   const handlePrint = useReactToPrint({
     content: () => receiptRef.current,
-    onAfterPrint: () => setTokenToPrint(null),
   });
 
-  useEffect(() => {
-    if (tokenToPrint) {
+  const triggerPrint = (token: Token) => {
+    setTokenToPrint(token);
+    setTimeout(() => {
       handlePrint();
-    }
-  }, [tokenToPrint, handlePrint]);
+      setTokenToPrint(null);
+    }, 100);
+  }
 
   useEffect(() => {
     if (!editingToken) {
@@ -268,7 +269,7 @@ export default function AddTokenPage() {
                                     <TableCell className='py-1.5'>{patient?.name}</TableCell>
                                     <TableCell className='py-1.5'>{doctor?.name}</TableCell>
                                     <TableCell className='py-1.5 text-right'>
-                                        <Button variant="ghost" size="icon" onClick={() => setTokenToPrint(token)}>
+                                        <Button variant="ghost" size="icon" onClick={() => triggerPrint(token)}>
                                             <Printer className="h-4 w-4"/>
                                         </Button>
                                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(token)}>
@@ -290,12 +291,13 @@ export default function AddTokenPage() {
       </div>
       <div className="hidden">
         {tokenToPrint && (
-            <TokenReceipt 
-                ref={receiptRef}
-                token={tokenToPrint}
-                patient={getPatient(tokenToPrint.patientId)}
-                doctor={doctors.find(d => d.id === tokenToPrint.doctorId)}
-            />
+            <div ref={receiptRef}>
+                <TokenReceipt 
+                    token={tokenToPrint}
+                    patient={getPatient(tokenToPrint.patientId)}
+                    doctor={doctors.find(d => d.id === tokenToPrint.doctorId)}
+                />
+            </div>
         )}
       </div>
     </main>

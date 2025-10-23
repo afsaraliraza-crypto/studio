@@ -11,7 +11,7 @@ interface TokenReceiptProps {
   doctor: Doctor | undefined;
 }
 
-const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ token, patient, doctor }, ref) => {
+const TokenReceipt: React.FC<TokenReceiptProps> = ({ token, patient, doctor }) => {
   if (!token || !patient || !doctor) {
     return null;
   }
@@ -22,6 +22,7 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
     fontSize: '12px',
     color: '#000',
     padding: '10px',
+    background: '#fff'
   };
 
   const headerStyle: React.CSSProperties = {
@@ -56,9 +57,10 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
   };
 
   return (
-    <div ref={ref} style={receiptStyle}>
+    <div style={receiptStyle}>
       <div style={headerStyle}>
         <div style={logoStyle}>
+          {/* Ensure you have a logo.png in your /public folder */}
           <Image src="/logo.png" alt="RMC Logo" width={80} height={80} />
         </div>
         <h2 style={{ margin: 0, fontSize: '16px' }}>Rehmat Medical Center</h2>
@@ -141,7 +143,6 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
       </div>
     </div>
   );
-});
+};
 
-TokenReceipt.displayName = 'TokenReceipt';
 export default TokenReceipt;

@@ -1,0 +1,67 @@
+diff --git a/node_modules/react-to-print/lib/index.d.ts b/node_modules/react-to-print/lib/index.d.ts
+index 729c5e3..4758f1f 100644
+--- a/node_modules/react-to-print/lib/index.d.ts
++++ b/node_modules/react-to-print/lib/index.d.ts
+@@ -1,5 +1,5 @@
+ import * as React from "react";
+-import { findDOMNode, render } from "react-dom";
++import { render } from "react-dom";
+ declare type Print = () => void;
+ interface ContentRef {
+     content: () => React.ReactInstance | null;
+diff --git a/node_modules/react-to-print/lib/index.es.js b/node_modules/react-to-print/lib/index.es.js
+index 9e9a408..462c161 100644
+--- a/node_modules/react-to-print/lib/index.es.js
++++ b/node_modules/react-to-print/lib/index.es.js
+@@ -1,5 +1,5 @@
+ import React, { Component } from 'react';
+-import { findDOMNode, render } from 'react-dom';
++import { render } from 'react-dom';
+ 
+ function _classCallCheck(instance, Constructor) {
+   if (!(instance instanceof Constructor)) {
+@@ -155,7 +155,14 @@
+       var content = this.props.content();
+ 
+       if (content) {
+-        var domNode = findDOMNode(content);
++        var domNode;
++        if(typeof content.current !== "undefined" && content.current) {
++            domNode = content.current;
++        } else if (typeof content.current === "undefined") {
++            domNode = content;
++        } else {
++            return;
++        }
+ 
+         if (domNode) {
+           this.handlePrint(domNode);
+diff --git a/node_modules/react-to-print/lib/index.js b/node_modules/react-to-print/lib/index.js
+index b8d7990..a5e0129 100644
+--- a/node_modules/react-to-print/lib/index.js
++++ b/node_modules/react-to-print/lib/index.js
+@@ -9,7 +9,7 @@
+ 
+ var _react = require('react');
+ 
+-var _reactDom = require('react-dom');
++var _reactDom = require('react-dom')
+ 
+ function _classCallCheck(instance, Constructor) {
+   if (!(instance instanceof Constructor)) {
+@@ -216,7 +216,14 @@
+       var content = this.props.content();
+ 
+       if (content) {
+-        var domNode = (0, _reactDom.findDOMNode)(content);
++        var domNode;
++        if(typeof content.current !== "undefined" && content.current) {
++            domNode = content.current;
++        } else if (typeof content.current === "undefined") {
++            domNode = content;
++        } else {
++            return;
++        }
+ 
+         if (domNode) {
+           this.handlePrint(domNode);
