@@ -38,6 +38,10 @@ export default function AddTokenPage() {
   const [editingToken, setEditingToken] = useState<Token | null>(null);
   const [tokenToPrint, setTokenToPrint] = useState<Token | null>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
+  
+  const doctorRef = useRef<HTMLButtonElement>(null);
+  const patientRef = useRef<HTMLButtonElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -48,7 +52,6 @@ export default function AddTokenPage() {
   
   useEffect(() => {
     if (!editingToken) {
-      // Update next token number whenever the selected doctor changes
       setNextTokenNo(getNextTokenNo(formData.doctorId));
     }
   }, [formData.doctorId, tokens, editingToken, getNextTokenNo]);
@@ -58,10 +61,27 @@ export default function AddTokenPage() {
       const timer = setTimeout(() => {
         window.print();
         setTokenToPrint(null);
-      }, 100); // Small delay to allow component to render
+      }, 100); 
       return () => clearTimeout(timer);
     }
   }, [tokenToPrint]);
+  
+  useEffect(() => {
+    doctorRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (formData.doctorId && !formData.patientId) {
+      patientRef.current?.focus();
+    }
+  }, [formData.doctorId, formData.patientId]);
+
+  useEffect(() => {
+    if (formData.doctorId && formData.patientId) {
+      submitRef.current?.focus();
+    }
+  }, [formData.doctorId, formData.patientId]);
+
 
   const handlePrintClick = (token: Token) => {
     setTokenToPrint(token);
@@ -80,6 +100,7 @@ export default function AddTokenPage() {
   const resetForm = () => {
     setFormData(emptyToken);
     setEditingToken(null);
+    doctorRef.current?.focus();
   }
 
   const handleSubmit = () => {
@@ -183,7 +204,7 @@ export default function AddTokenPage() {
                   <div className="space-y-2">
                     <Label htmlFor="doctorId">Doctor</Label>
                     <Select onValueChange={(value) => handleSelectChange('doctorId', value)} value={formData.doctorId} disabled={!!editingToken}>
-                        <SelectTrigger id="doctorId">
+                        <SelectTrigger id="doctorId" ref={doctorRef}>
                             <SelectValue placeholder="Select doctor" />
                         </SelectTrigger>
                         <SelectContent>
@@ -197,7 +218,7 @@ export default function AddTokenPage() {
                   <div className="space-y-2">
                     <Label htmlFor="patientId">Patient</Label>
                     <Select onValueChange={(value) => handleSelectChange('patientId', value)} value={formData.patientId}>
-                        <SelectTrigger id="patientId">
+                        <SelectTrigger id="patientId" ref={patientRef}>
                             <SelectValue placeholder="Select patient" />
                         </SelectTrigger>
                         <SelectContent>
@@ -246,7 +267,7 @@ export default function AddTokenPage() {
                   {editingToken && (
                     <Button variant="outline" onClick={resetForm}>Cancel</Button>
                   )}
-                  <Button onClick={handleSubmit}>
+                  <Button onClick={handleSubmit} ref={submitRef}>
                     {editingToken ? <><Pencil className="mr-2 h-4 w-4" />Update Token</> : <><Ticket className="mr-2 h-4 w-4" />Generate Token</>}
                   </Button>
                 </div>
@@ -315,5 +336,7 @@ export default function AddTokenPage() {
     </main>
   );
 }
+
+    
 
     
