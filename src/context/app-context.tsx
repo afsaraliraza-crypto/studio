@@ -13,6 +13,7 @@ interface AppContextType {
   importProducts: (newProducts: Product[]) => void;
   deleteDatabase: () => void;
   updateStock: (productId: string, quantity: number) => void;
+  updateProductStatus: (productIds: string[], status: 'short-expiry' | undefined) => void;
   settingsPassword: string;
   setSettingsPassword: React.Dispatch<React.SetStateAction<string>>;
   isSettingsAuthenticated: boolean;
@@ -103,7 +104,15 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   const updateStock = (productId: string, quantity: number) => {
     setProducts(prevProducts => 
       prevProducts.map(p => 
-        p.id === productId ? { ...p, stock: p.stock - quantity } : p
+        p.id === productId ? { ...p, stock: Math.max(0, p.stock - quantity) } : p
+      )
+    );
+  };
+
+  const updateProductStatus = (productIds: string[], status: 'short-expiry' | undefined) => {
+    setProducts(prevProducts =>
+      prevProducts.map(p =>
+        productIds.includes(p.id) ? { ...p, status: status } : p
       )
     );
   };
@@ -117,6 +126,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     importProducts,
     deleteDatabase,
     updateStock,
+    updateProductStatus,
     settingsPassword,
     setSettingsPassword,
     isSettingsAuthenticated,

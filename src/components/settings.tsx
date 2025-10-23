@@ -16,16 +16,18 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, Trash2, KeyRound } from 'lucide-react';
+import { Upload, Trash2, KeyRound, AlertTriangle } from 'lucide-react';
 import ImportDialog from './import-dialog';
 import { useState } from 'react';
 import { Input } from './ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import ShortExpiryDialog from './short-expiry-dialog';
 
 export default function Settings() {
   const { showZeroStock, setShowZeroStock, deleteDatabase, settingsPassword, setSettingsPassword } = useAppContext();
   const { toast } = useToast();
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
+  const [isShortExpiryDialogOpen, setIsShortExpiryDialogOpen] = useState(false);
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -120,6 +122,23 @@ export default function Settings() {
           </div>
         </CardContent>
       </Card>
+      
+      <Card>
+        <CardHeader>
+            <CardTitle>Product Status</CardTitle>
+        </CardHeader>
+        <CardContent>
+            <div className="flex items-center justify-between">
+                <p className="text-muted-foreground">Mark products with short expiry.</p>
+                <Button onClick={() => setIsShortExpiryDialogOpen(true)} variant="outline">
+                    <AlertTriangle className="mr-2 h-4 w-4 text-amber-500" />
+                    Manage Short Expiry
+                </Button>
+                <ShortExpiryDialog isOpen={isShortExpiryDialogOpen} onOpenChange={setIsShortExpiryDialogOpen} />
+            </div>
+        </CardContent>
+      </Card>
+
 
       <Card>
           <CardHeader>

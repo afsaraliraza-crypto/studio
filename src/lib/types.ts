@@ -6,4 +6,5 @@ export interface Product {
   packSize: string;
   stock: number;
   price: number;
+  status?: 'short-expiry';
 }

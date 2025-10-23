@@ -11,6 +11,6 @@ export const sampleProducts: Product[] = [
   { id: '8', productName: 'Simvastatin 20mg', genericName: 'Simvastatin', category: 'Statins', packSize: '30 tabs', stock: 0, price: 18.00 },
   { id: '9', productName: 'Omeprazole 20mg', genericName: 'Omeprazole', category: 'PPI', packSize: '30 caps', stock: 110, price: 22.30 },
   { id: '10', productName: 'Salbutamol Inhaler', genericName: 'Salbutamol', category: 'Bronchodilator', packSize: '1 inhaler', stock: 45, price: 25.00 },
-  { id: '11', productName: 'Aspirin 75mg', genericName: 'Aspirin', category: 'NSAID', packSize: '100 tabs', stock: 300, price: 4.25 },
+  { id: '11', productName: 'Aspirin 75mg', genericName: 'Aspirin', category: 'NSAID', packSize: '100 tabs', stock: 300, price: 4.25, status: 'short-expiry' },
   { id: '12', productName: 'Warfarin 3mg', genericName: 'Warfarin', category: 'Anticoagulant', packSize: '50 tabs', stock: 25, price: 30.10 },
 ];
