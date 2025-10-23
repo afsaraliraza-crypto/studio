@@ -13,8 +13,7 @@ import { Ticket, List, Printer, Pencil } from 'lucide-react';
 import type { Patient, Token } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { format } from 'date-fns';
-import { useReactToPrint } from 'react-to-print';
-import TokenReceipt from '@/components/token-receipt';
+import PrintToken from '@/components/print-token';
 
 const emptyToken: Omit<Token, 'id' | 'tokenNo' | 'date'> = {
   doctorId: '',
@@ -36,21 +35,6 @@ export default function AddTokenPage() {
   const [formData, setFormData] = useState<Omit<Token, 'id' | 'tokenNo' | 'date'>>(emptyToken);
   const [nextTokenNo, setNextTokenNo] = useState(0);
   const [editingToken, setEditingToken] = useState<Token | null>(null);
-
-  const receiptRef = useRef<HTMLDivElement>(null);
-  const [tokenToPrint, setTokenToPrint] = useState<Token | null>(null);
-  
-  const handlePrint = useReactToPrint({
-    content: () => receiptRef.current,
-  });
-
-  const triggerPrint = (token: Token) => {
-    setTokenToPrint(token);
-    setTimeout(() => {
-      handlePrint();
-      setTokenToPrint(null);
-    }, 100);
-  }
 
   useEffect(() => {
     if (!editingToken) {
@@ -269,9 +253,11 @@ export default function AddTokenPage() {
                                     <TableCell className='py-1.5'>{patient?.name}</TableCell>
                                     <TableCell className='py-1.5'>{doctor?.name}</TableCell>
                                     <TableCell className='py-1.5 text-right'>
-                                        <Button variant="ghost" size="icon" onClick={() => triggerPrint(token)}>
-                                            <Printer className="h-4 w-4"/>
-                                        </Button>
+                                      <PrintToken 
+                                        token={token} 
+                                        patient={patient} 
+                                        doctor={doctor}
+                                      />
                                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(token)}>
                                             <Pencil className="h-4 w-4"/>
                                         </Button>
@@ -288,17 +274,6 @@ export default function AddTokenPage() {
             </Card>
           </div>
         </div>
-      </div>
-      <div className="hidden">
-        {tokenToPrint && (
-            <div ref={receiptRef}>
-                <TokenReceipt 
-                    token={tokenToPrint}
-                    patient={getPatient(tokenToPrint.patientId)}
-                    doctor={doctors.find(d => d.id === tokenToPrint.doctorId)}
-                />
-            </div>
-        )}
       </div>
     </main>
   );
