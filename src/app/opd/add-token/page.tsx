@@ -274,16 +274,18 @@ export default function AddTokenPage() {
                                 return (
                                 <TableRow key={token.id}>
                                     <TableCell className='py-0.5 font-bold'>{token.tokenNo}</TableCell>
-                                    <TableCell className='py-0.5'>{patient?.mrn}</TableCell>
-                                    <TableCell className='py-0.5'>{patient?.name}</TableCell>
-                                    <TableCell className='py-0.5'>{doctor?.name}</TableCell>
+                                    <TableCell className='py-0.5 whitespace-nowrap'>{patient?.mrn}</TableCell>
+                                    <TableCell className='py-0.5 whitespace-nowrap'>{patient?.name}</TableCell>
+                                    <TableCell className='py-0.5 whitespace-nowrap'>{doctor?.name}</TableCell>
                                     <TableCell className='py-0.5 text-right'>
-                                      <Button variant="ghost" size="icon" className="h-7" onClick={() => handlePrintClick(token)}>
-                                          <Printer className="h-4 w-4"/>
-                                      </Button>
-                                      <Button variant="ghost" size="icon" className="h-7" onClick={() => handleEditClick(token)}>
-                                          <Pencil className="h-4 w-4"/>
-                                      </Button>
+                                      <div className='flex justify-end items-center'>
+                                        <Button variant="ghost" size="icon" className="h-7" onClick={() => handlePrintClick(token)}>
+                                            <Printer className="h-4 w-4"/>
+                                        </Button>
+                                        <Button variant="ghost" size="icon" className="h-7" onClick={() => handleEditClick(token)}>
+                                            <Pencil className="h-4 w-4"/>
+                                        </Button>
+                                      </div>
                                     </TableCell>
                                 </TableRow>
                             )}) : (
@@ -309,3 +311,4 @@ export default function AddTokenPage() {
       )}
     </main>
   );
+}
