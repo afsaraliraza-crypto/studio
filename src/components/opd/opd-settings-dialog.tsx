@@ -30,7 +30,7 @@ export default function OpdSettingsDialog({ isOpen, onOpenChange }: OpdSettingsD
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[80vh] overflow-y-auto">
         {!isOpdSettingsAuthenticated ? (
           <OpdSettingsPasswordDialog onSuccess={handlePasswordSuccess} />
         ) : (
