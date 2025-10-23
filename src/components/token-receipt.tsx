@@ -121,31 +121,35 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
         <tbody>
             <tr>
                 <td style={{...vitalsTdStyle, width: '40%'}}>BLOOD PRESSURE</td>
-                <td style={vitalsTdStyle}></td>
+                <td style={vitalsTdStyle}>{token.bp || ''}</td>
+            </tr>
+            <tr>
+                <td style={vitalsTdStyle}>PULSE</td>
+                <td style={vitalsTdStyle}>{token.pulse || ''}</td>
             </tr>
             <tr>
                 <td style={vitalsTdStyle}>TEMPERATURE</td>
-                <td style={vitalsTdStyle}></td>
+                <td style={vitalsTdStyle}>{token.temp || ''}</td>
             </tr>
             <tr>
                 <td style={vitalsTdStyle}>HEIGHT/WEIGHT</td>
-                <td style={vitalsTdStyle}></td>
+                <td style={vitalsTdStyle}>{token.heightWeight || ''}</td>
             </tr>
             <tr>
                 <td style={vitalsTdStyle}>SPO2</td>
-                <td style={vitalsTdStyle}></td>
+                <td style={vitalsTdStyle}>{token.spo2 || ''}</td>
             </tr>
             <tr>
                 <td style={vitalsTdStyle}>RBS</td>
-                <td style={vitalsTdStyle}></td>
+                <td style={vitalsTdStyle}>{token.rbs || ''}</td>
             </tr>
             <tr>
                 <td style={vitalsTdStyle}>Hb</td>
-                <td style={vitalsTdStyle}></td>
+                <td style={vitalsTdStyle}>{token.hb || ''}</td>
             </tr>
             <tr>
                 <td style={vitalsTdStyle}>URIC ACID</td>
-                <td style={vitalsTdStyle}></td>
+                <td style={vitalsTdStyle}>{token.uricAcid || ''}</td>
             </tr>
         </tbody>
       </table>
