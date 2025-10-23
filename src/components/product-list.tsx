@@ -37,23 +37,22 @@ export default function ProductList() {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead className="w-[80px]">Sr #</TableHead>
               <TableHead>Product Name</TableHead>
               <TableHead>Generic Name</TableHead>
+              <TableHead>Stock</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Pack Size</TableHead>
-              <TableHead className="text-right">Stock</TableHead>
-              <TableHead className="text-right">Price (USD)</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filteredProducts.length > 0 ? (
-              filteredProducts.map(product => (
+              filteredProducts.map((product, index) => (
                 <TableRow key={product.id}>
+                  <TableCell>{index + 1}</TableCell>
                   <TableCell className="font-medium">{product.productName}</TableCell>
                   <TableCell>{product.genericName}</TableCell>
-                  <TableCell>{product.category}</TableCell>
-                  <TableCell>{product.packSize}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell>
                     {product.stock > 0 ? (
                       <Badge variant={product.stock < 20 ? 'destructive' : 'secondary'} className="bg-green-100 text-green-800">
                         {product.stock}
@@ -62,7 +61,8 @@ export default function ProductList() {
                       <Badge variant="destructive">Out of Stock</Badge>
                     )}
                   </TableCell>
-                  <TableCell className="text-right">${product.price.toFixed(2)}</TableCell>
+                  <TableCell>{product.category}</TableCell>
+                  <TableCell>{product.packSize}</TableCell>
                 </TableRow>
               ))
             ) : (

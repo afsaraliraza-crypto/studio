@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { ChevronsUpDown, PlusCircle, Trash2, BrainCircuit } from 'lucide-react';
+import { ChevronsUpDown, PlusCircle, Trash2 } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import DosageSuggestionDialog from './dosage-suggestion-dialog';
@@ -76,7 +76,7 @@ export default function MakePrescription() {
     
     toast({
       title: 'Prescription Finalized',
-      description: `Total: $${total.toFixed(2)}. Stock has been updated.`,
+      description: `Stock has been updated.`,
       variant: 'default',
       className: 'bg-secondary text-secondary-foreground'
     });
@@ -121,8 +121,6 @@ export default function MakePrescription() {
             <TableRow>
               <TableHead>Product</TableHead>
               <TableHead className="w-[100px]">Quantity</TableHead>
-              <TableHead className="text-right">Price</TableHead>
-              <TableHead className="text-right">Subtotal</TableHead>
               <TableHead className="text-right w-[160px]">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -141,8 +139,6 @@ export default function MakePrescription() {
                       className="w-20 h-9"
                     />
                   </TableCell>
-                  <TableCell className="text-right">${item.product.price.toFixed(2)}</TableCell>
-                  <TableCell className="text-right">${(item.product.price * item.quantity).toFixed(2)}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
                       <DosageSuggestionDialog productName={item.product.productName} />
@@ -155,7 +151,7 @@ export default function MakePrescription() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center">
+                <TableCell colSpan={3} className="h-24 text-center">
                   No products added to the prescription yet.
                 </TableCell>
               </TableRow>
