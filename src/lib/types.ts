@@ -19,3 +19,13 @@ export interface Address {
   id: string;
   location: string;
 }
+
+export interface Patient {
+  id: string;
+  name: string;
+  gender: 'Male' | 'Female' | 'Other';
+  age: number;
+  address: string;
+  mobile: string;
+  cnic: string;
+}

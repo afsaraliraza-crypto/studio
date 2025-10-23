@@ -64,7 +64,9 @@ export default function Home() {
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-56">
                 <DropdownMenuItem>Dashboard OPD</DropdownMenuItem>
-                <DropdownMenuItem>Add New Patient</DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/opd/add-patient">Add New Patient</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem>Add Token</DropdownMenuItem>
                 <DropdownMenuItem>Reports</DropdownMenuItem>
                 <DropdownMenuItem asChild>

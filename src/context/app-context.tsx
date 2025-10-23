@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { Product, Doctor, Address } from '@/lib/types';
+import type { Product, Doctor, Address, Patient } from '@/lib/types';
 import { sampleProducts } from '@/lib/sample-data';
 
 interface AppContextType {
@@ -26,6 +26,8 @@ interface AppContextType {
   addDoctor: (doctor: Omit<Doctor, 'id'>) => void;
   addresses: Address[];
   addAddress: (address: Omit<Address, 'id'>) => void;
+  patients: Patient[];
+  addPatient: (patient: Omit<Patient, 'id'>) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -39,6 +41,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   const [isOpdSettingsAuthenticated, setOpdSettingsAuthenticated] = useState<boolean>(false);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [addresses, setAddresses] = useState<Address[]>([]);
+  const [patients, setPatients] = useState<Patient[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -80,6 +83,11 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
         setAddresses(JSON.parse(storedAddresses));
       }
 
+      const storedPatients = localStorage.getItem('patients');
+      if (storedPatients) {
+        setPatients(JSON.parse(storedPatients));
+      }
+
     } catch (error) {
       console.error("Failed to access localStorage", error);
       setProducts(sampleProducts);
@@ -96,11 +104,12 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('opdSettingsPassword', JSON.stringify(opdSettingsPassword));
         localStorage.setItem('doctors', JSON.stringify(doctors));
         localStorage.setItem('addresses', JSON.stringify(addresses));
+        localStorage.setItem('patients', JSON.stringify(patients));
       } catch (error) {
         console.error("Failed to save to localStorage", error);
       }
     }
-  }, [products, showZeroStock, settingsPassword, opdSettingsPassword, doctors, addresses, isInitialized]);
+  }, [products, showZeroStock, settingsPassword, opdSettingsPassword, doctors, addresses, patients, isInitialized]);
 
 
   const importSampleData = () => {
@@ -147,6 +156,10 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     setAddresses(prev => [...prev, { ...address, id: String(Date.now()) }]);
   };
 
+  const addPatient = (patient: Omit<Patient, 'id'>) => {
+    setPatients(prev => [...prev, { ...patient, id: String(Date.now()) }]);
+  };
+
 
   const value = {
     products,
@@ -170,6 +183,8 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     addDoctor,
     addresses,
     addAddress,
+    patients,
+    addPatient
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
