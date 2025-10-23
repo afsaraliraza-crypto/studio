@@ -122,6 +122,9 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
           </tr>
         </tbody>
       </table>
+      
+      <br />
+      <br />
 
       <hr style={hrStyle} />
 
