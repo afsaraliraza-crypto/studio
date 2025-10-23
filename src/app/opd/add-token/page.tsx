@@ -260,11 +260,11 @@ export default function AddTokenPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className='py-2'>Token #</TableHead>
-                                <TableHead className='py-2'>MR #</TableHead>
-                                <TableHead className='py-2'>Patient</TableHead>
-                                <TableHead className='py-2'>Doctor</TableHead>
-                                <TableHead className='py-2 text-right'>Actions</TableHead>
+                                <TableHead className='py-1'>Token #</TableHead>
+                                <TableHead className='py-1'>MR #</TableHead>
+                                <TableHead className='py-1'>Patient</TableHead>
+                                <TableHead className='py-1'>Doctor</TableHead>
+                                <TableHead className='py-1 text-right'>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -273,15 +273,15 @@ export default function AddTokenPage() {
                                 const doctor = doctors.find(d => d.id === token.doctorId);
                                 return (
                                 <TableRow key={token.id}>
-                                    <TableCell className='py-1.5 font-bold'>{token.tokenNo}</TableCell>
-                                    <TableCell className='py-1.5'>{patient?.mrn}</TableCell>
-                                    <TableCell className='py-1.5'>{patient?.name}</TableCell>
-                                    <TableCell className='py-1.5'>{doctor?.name}</TableCell>
-                                    <TableCell className='py-1.5 text-right'>
-                                      <Button variant="ghost" size="icon" onClick={() => handlePrintClick(token)}>
+                                    <TableCell className='py-0.5 font-bold'>{token.tokenNo}</TableCell>
+                                    <TableCell className='py-0.5'>{patient?.mrn}</TableCell>
+                                    <TableCell className='py-0.5'>{patient?.name}</TableCell>
+                                    <TableCell className='py-0.5'>{doctor?.name}</TableCell>
+                                    <TableCell className='py-0.5 text-right'>
+                                      <Button variant="ghost" size="icon" className="h-7" onClick={() => handlePrintClick(token)}>
                                           <Printer className="h-4 w-4"/>
                                       </Button>
-                                      <Button variant="ghost" size="icon" onClick={() => handleEditClick(token)}>
+                                      <Button variant="ghost" size="icon" className="h-7" onClick={() => handleEditClick(token)}>
                                           <Pencil className="h-4 w-4"/>
                                       </Button>
                                     </TableCell>
@@ -309,6 +309,3 @@ export default function AddTokenPage() {
       )}
     </main>
   );
-}
-
-    
