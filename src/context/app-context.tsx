@@ -35,6 +35,7 @@ interface AppContextType {
   addToken: (token: Omit<Token, 'id' | 'tokenNo' | 'date'>) => void;
   updateToken: (id: string, token: Omit<Token, 'id'>) => void;
   getNextTokenNo: (doctorId: string) => number;
+  deleteOpdData: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -233,6 +234,13 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     setTokens(prev => prev.map(t => t.id === id ? { ...updatedToken, id } : t));
   };
 
+  const deleteOpdData = () => {
+    setDoctors([]);
+    setAddresses([]);
+    setPatients([]);
+    setTokens([]);
+  };
+
 
   const value = {
     products,
@@ -264,6 +272,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     addToken,
     updateToken,
     getNextTokenNo: (doctorId: string) => getNextTokenNo(doctorId),
+    deleteOpdData,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
