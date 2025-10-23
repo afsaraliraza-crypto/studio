@@ -19,7 +19,16 @@ export default function ProductList() {
         product.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         product.genericName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         product.category.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+      )
+      .sort((a, b) => {
+        if (a.status === 'short-expiry' && b.status !== 'short-expiry') {
+          return -1;
+        }
+        if (a.status !== 'short-expiry' && b.status === 'short-expiry') {
+          return 1;
+        }
+        return 0;
+      });
   }, [products, showZeroStock, searchTerm]);
 
   return (
