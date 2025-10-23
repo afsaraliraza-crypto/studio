@@ -5,7 +5,7 @@ import { useAppContext } from '@/context/app-context';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { PlusCircle, Search } from 'lucide-react';
+import { PlusCircle, Search, Trash2 } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,6 +35,23 @@ export default function MakePrescription() {
       setPrescriptionItems([...prescriptionItems, { product, quantity: 1 }]);
     }
     setSearchTerm('');
+  };
+
+  const handleRemoveProduct = (productId: string) => {
+    setPrescriptionItems(prescriptionItems.filter(item => item.product.id !== productId));
+  };
+
+  const handleQuantityChange = (productId: string, newQuantity: number) => {
+    const item = prescriptionItems.find(i => i.product.id === productId);
+    if (!item) return;
+
+    if (newQuantity > 0 && newQuantity <= item.product.stock) {
+      setPrescriptionItems(
+        prescriptionItems.map(i =>
+          i.product.id === productId ? { ...i, quantity: newQuantity } : i
+        )
+      );
+    }
   };
 
   const handleFinalizePrescription = () => {
@@ -102,19 +119,36 @@ export default function MakePrescription() {
                     <Table>
                     <TableHeader>
                         <TableRow>
-                        <TableHead>Product</TableHead>
+                          <TableHead>Product</TableHead>
+                          <TableHead>Qty</TableHead>
+                          <TableHead className="w-[50px] text-right">Action</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {prescriptionItems.length > 0 ? (
                         prescriptionItems.map(item => (
                             <TableRow key={item.product.id}>
-                            <TableCell className="font-medium">{item.product.productName}</TableCell>
+                              <TableCell>
+                                <div className="font-medium">{item.product.productName}</div>
+                                <div className="text-sm text-muted-foreground">{item.product.genericName}</div>
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex items-center gap-2">
+                                  <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => handleQuantityChange(item.product.id, item.quantity - 1)} disabled={item.quantity <= 1}>-</Button>
+                                  <span className="font-bold text-blue-800 w-4 text-center">{item.quantity}</span>
+                                  <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => handleQuantityChange(item.product.id, item.quantity + 1)} disabled={item.quantity >= item.product.stock}>+</Button>
+                                </div>
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <Button variant="ghost" size="icon" onClick={() => handleRemoveProduct(item.product.id)} className="text-destructive hover:text-destructive">
+                                  <Trash2 className="h-4 w-4"/>
+                                </Button>
+                              </TableCell>
                             </TableRow>
                         ))
                         ) : (
                         <TableRow>
-                            <TableCell colSpan={1} className="h-24 text-center">
+                            <TableCell colSpan={3} className="h-24 text-center">
                             No products added yet.
                             </TableCell>
                         </TableRow>
