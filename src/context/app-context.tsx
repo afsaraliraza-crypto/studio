@@ -13,6 +13,10 @@ interface AppContextType {
   importProducts: (newProducts: Product[]) => void;
   deleteDatabase: () => void;
   updateStock: (productId: string, quantity: number) => void;
+  settingsPassword: string;
+  setSettingsPassword: React.Dispatch<React.SetStateAction<string>>;
+  isSettingsAuthenticated: boolean;
+  setSettingsAuthenticated: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -20,6 +24,8 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export function AppContextProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [showZeroStock, setShowZeroStock] = useState<boolean>(true);
+  const [settingsPassword, setSettingsPassword] = useState<string>('0000');
+  const [isSettingsAuthenticated, setSettingsAuthenticated] = useState<boolean>(false);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -28,7 +34,6 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
       if (storedProducts) {
         setProducts(JSON.parse(storedProducts));
       } else {
-        // First time load, populate with sample data
         setProducts(sampleProducts);
         localStorage.setItem('products', JSON.stringify(sampleProducts));
       }
@@ -37,9 +42,16 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
       if (storedShowZeroStock) {
         setShowZeroStock(JSON.parse(storedShowZeroStock));
       }
+      
+      const storedPassword = localStorage.getItem('settingsPassword');
+      if (storedPassword) {
+        setSettingsPassword(JSON.parse(storedPassword));
+      } else {
+        localStorage.setItem('settingsPassword', JSON.stringify('0000'));
+      }
+
     } catch (error) {
       console.error("Failed to access localStorage", error);
-      // Fallback to sample data if localStorage is unavailable
       setProducts(sampleProducts);
     }
     setIsInitialized(true);
@@ -64,6 +76,17 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
       }
     }
   }, [showZeroStock, isInitialized]);
+
+  useEffect(() => {
+    if (isInitialized) {
+        try {
+            localStorage.setItem('settingsPassword', JSON.stringify(settingsPassword));
+        } catch (error) {
+            console.error("Failed to save settingsPassword to localStorage", error);
+        }
+    }
+  }, [settingsPassword, isInitialized]);
+
 
   const importSampleData = () => {
     setProducts(sampleProducts);
@@ -93,7 +116,11 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     importSampleData,
     importProducts,
     deleteDatabase,
-    updateStock
+    updateStock,
+    settingsPassword,
+    setSettingsPassword,
+    isSettingsAuthenticated,
+    setSettingsAuthenticated
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
