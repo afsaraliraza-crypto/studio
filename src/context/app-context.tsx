@@ -46,6 +46,21 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
 
+  const getNextMrn = (currentPatients: Patient[] = patients): string => {
+    const patientsWithMrn = currentPatients.filter(p => p.mrn && p.mrn.startsWith('RMC-'));
+    
+    let lastMrnNumber = 0;
+    if (patientsWithMrn.length > 0) {
+        lastMrnNumber = patientsWithMrn.reduce((maxMrn, p) => {
+            const currentMrn = parseInt(p.mrn.split('-')[1], 10);
+            return currentMrn > maxMrn ? currentMrn : maxMrn;
+        }, 0);
+    }
+    
+    const nextMrnNumber = lastMrnNumber + 1;
+    return `RMC-${String(nextMrnNumber).padStart(3, '0')}`;
+  };
+
   useEffect(() => {
     try {
       const storedProducts = localStorage.getItem('products');
@@ -87,7 +102,25 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
 
       const storedPatients = localStorage.getItem('patients');
       if (storedPatients) {
-        setPatients(JSON.parse(storedPatients));
+        let parsedPatients: Patient[] = JSON.parse(storedPatients);
+        let nextMrnNumber = 1;
+        
+        // Ensure all patients have an MRN
+        const updatedPatients = parsedPatients.map(p => {
+          if (!p.mrn) {
+            // This is a simplified way to assign MRNs to old data.
+            // A more robust solution might be needed for large existing datasets.
+            const mrn = `RMC-${String(nextMrnNumber).padStart(3, '0')}`;
+            nextMrnNumber++;
+            return { ...p, mrn };
+          }
+          const currentMrnNum = parseInt(p.mrn.split('-')[1], 10);
+          if (currentMrnNum >= nextMrnNumber) {
+            nextMrnNumber = currentMrnNum + 1;
+          }
+          return p;
+        });
+        setPatients(updatedPatients);
       }
 
     } catch (error) {
@@ -158,23 +191,12 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     setAddresses(prev => [...prev, { ...address, id: String(Date.now()) }]);
   };
 
-  const getNextMrn = () => {
-    const lastPatient = patients.length > 0 ? patients.reduce((max, p) => {
-      const pMrn = parseInt(p.mrn.split('-')[1]);
-      const maxMrn = parseInt(max.mrn.split('-')[1]);
-      return pMrn > maxMrn ? p : max;
-    }) : null;
-    
-    let nextMrnNumber = 1;
-    if (lastPatient) {
-      nextMrnNumber = parseInt(lastPatient.mrn.split('-')[1]) + 1;
-    }
-    return `RMC-${String(nextMrnNumber).padStart(3, '0')}`;
-  };
-
   const addPatient = (patient: Omit<Patient, 'id' | 'mrn'>) => {
-    const newMrn = getNextMrn();
-    setPatients(prev => [...prev, { ...patient, id: String(Date.now()), mrn: newMrn }]);
+    setPatients(prev => {
+        const newMrn = getNextMrn(prev);
+        const newPatient = { ...patient, id: String(Date.now()), mrn: newMrn };
+        return [...prev, newPatient];
+    });
   };
 
   const updatePatient = (id: string, updatedPatient: Omit<Patient, 'id'>) => {
@@ -207,7 +229,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     patients,
     addPatient,
     updatePatient,
-    getNextMrn,
+    getNextMrn: () => getNextMrn(),
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

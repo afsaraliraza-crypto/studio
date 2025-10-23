@@ -97,13 +97,13 @@ export default function AddPatientPage() {
     return patients
         .filter(patient =>
             patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            patient.cnic.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            patient.mobile.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            patient.mrn.toLowerCase().includes(searchTerm.toLowerCase())
+            (patient.cnic || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (patient.mobile || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (patient.mrn || '').toLowerCase().includes(searchTerm.toLowerCase())
         )
         .sort((a, b) => {
-            const mrnB = parseInt(b.mrn.split('-')[1]);
-            const mrnA = parseInt(a.mrn.split('-')[1]);
+            const mrnB = b.mrn ? parseInt(b.mrn.split('-')[1]) : 0;
+            const mrnA = a.mrn ? parseInt(a.mrn.split('-')[1]) : 0;
             return mrnB - mrnA;
         });
   }, [patients, searchTerm]);
