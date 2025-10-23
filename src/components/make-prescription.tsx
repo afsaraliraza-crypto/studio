@@ -131,14 +131,14 @@ export default function MakePrescription() {
                         {prescriptionItems.length > 0 ? (
                         prescriptionItems.map(item => (
                             <TableRow key={item.product.id}>
-                              <TableCell>
+                              <TableCell className="py-2 px-4 text-sm">
                                 <div className="font-medium">
                                     {item.product.productName}
-                                    <span className="text-sm text-muted-foreground ml-2">{item.product.genericName}</span>
+                                    <span className="text-xs text-muted-foreground ml-2">{item.product.genericName}</span>
                                 </div>
                               </TableCell>
-                              <TableCell className="text-right">
-                                <Button variant="ghost" size="icon" onClick={() => handleRemoveProduct(item.product.id)} className="text-destructive hover:text-destructive">
+                              <TableCell className="py-2 px-4 text-right">
+                                <Button variant="ghost" size="icon" onClick={() => handleRemoveProduct(item.product.id)} className="text-destructive hover:text-destructive h-8 w-8">
                                   <Trash2 className="h-4 w-4"/>
                                 </Button>
                               </TableCell>
