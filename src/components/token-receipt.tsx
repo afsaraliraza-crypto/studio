@@ -3,7 +3,6 @@
 import React from 'react';
 import type { Token, Patient, Doctor } from '@/lib/types';
 import { format } from 'date-fns';
-import Image from 'next/image';
 
 interface TokenReceiptProps {
   token: Token | null;
@@ -30,12 +29,6 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
     marginBottom: '10px',
   };
 
-  const logoStyle: React.CSSProperties = {
-    width: '80px',
-    height: '80px',
-    margin: '0 auto 10px',
-  };
-
   const hrStyle: React.CSSProperties = {
     border: 0,
     borderTop: '1px dashed #000',
@@ -59,19 +52,16 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
   return (
     <div style={receiptStyle} ref={ref}>
       <div style={headerStyle}>
-        <div style={logoStyle}>
-          {/* Ensure you have a logo.png in your /public folder */}
-          <Image src="/logo.png" alt="RMC Logo" width={80} height={80} />
-        </div>
         <h2 style={{ margin: 0, fontSize: '16px' }}>Rehmat Medical Center</h2>
-        <p style={{ margin: '2px 0' }}>Sadiq Abad, Punjab, Pakistan</p>
-        <p style={{ margin: 0 }}>Tel: 0300-1234567</p>
+        <p style={{ margin: '2px 0' }}>Chak # 383 JB Toba Tek Singh</p>
+        <p style={{ margin: '2px 0' }}>rmc383tts@gmail.com</p>
+        <p style={{ margin: 0 }}>+92 300 0462383</p>
       </div>
 
       <hr style={hrStyle} />
       
       <div style={{ textAlign: 'center', marginBottom: '10px' }}>
-        <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold' }}>OPD TOKEN</h3>
+        <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold' }}>TOKEN NO {token.tokenNo}</h3>
       </div>
       
       <hr style={hrStyle} />
@@ -79,16 +69,12 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
       <table style={tableStyle}>
         <tbody>
           <tr>
-            <td style={tdStyle}>Token #</td>
-            <td style={{ ...tdRight, fontSize: '18px', fontWeight: 'bold' }}>{token.tokenNo}</td>
-          </tr>
-          <tr>
             <td style={tdStyle}>Date & Time</td>
             <td style={tdRight}>{format(new Date(token.date), 'dd/MM/yy hh:mm a')}</td>
           </tr>
           <tr>
-            <td style={tdStyle}>MR #</td>
-            <td style={tdRight}>{patient.mrn}</td>
+            <td style={{...tdStyle, fontSize: '14px', fontWeight: 'bold'}}>MR #</td>
+            <td style={{ ...tdRight, fontSize: '14px', fontWeight: 'bold' }}>{patient.mrn}</td>
           </tr>
           <tr>
             <td style={tdStyle}>Patient Name</td>
@@ -129,10 +115,10 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
         </thead>
         <tbody>
           <tr>
-            <td>{token.bp || 'N/A'}</td>
-            <td>{token.pulse || 'N/A'}</td>
-            <td>{token.temp ? `${token.temp}°F` : 'N/A'}</td>
-            <td>{token.heightWeight || 'N/A'}</td>
+            <td>{token.bp || ''}</td>
+            <td>{token.pulse || ''}</td>
+            <td>{token.temp ? `${token.temp}°F` : ''}</td>
+            <td>{token.heightWeight || ''}</td>
           </tr>
         </tbody>
       </table>

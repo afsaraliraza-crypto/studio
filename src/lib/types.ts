@@ -33,7 +33,7 @@ export interface Patient {
 
 export interface Token {
   id: string;
-  date: string;
+  date: string; // Should be an ISO string
   tokenNo: number;
   doctorId: string;
   patientId: string;

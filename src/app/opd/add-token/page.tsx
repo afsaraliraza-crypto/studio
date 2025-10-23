@@ -37,8 +37,6 @@ export default function AddTokenPage() {
   const [editingToken, setEditingToken] = useState<Token | null>(null);
   const [tokenToPrint, setTokenToPrint] = useState<Token | null>(null);
   
-  const receiptRef = useRef(null);
-
   useEffect(() => {
     if (!editingToken) {
       setNextTokenNo(getNextTokenNo());
@@ -47,8 +45,11 @@ export default function AddTokenPage() {
 
   useEffect(() => {
     if (tokenToPrint) {
-      window.print();
-      setTokenToPrint(null);
+      const timer = setTimeout(() => {
+        window.print();
+        setTokenToPrint(null);
+      }, 100); // Small delay to allow component to render
+      return () => clearTimeout(timer);
     }
   }, [tokenToPrint]);
 
@@ -130,7 +131,7 @@ export default function AddTokenPage() {
   const sortedTokens = useMemo(() => {
     const today = format(new Date(), 'yyyy-MM-dd');
     return [...tokens]
-      .filter(t => t.date === today)
+      .filter(t => format(new Date(t.date), 'yyyy-MM-dd') === today)
       .sort((a, b) => b.tokenNo - a.tokenNo);
   }, [tokens]);
   

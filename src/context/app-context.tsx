@@ -69,7 +69,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
 
   const getNextTokenNo = (currentTokens: Token[] = tokens): number => {
     const today = format(new Date(), 'yyyy-MM-dd');
-    const todayTokens = currentTokens.filter(t => t.date === today);
+    const todayTokens = currentTokens.filter(t => format(new Date(t.date), 'yyyy-MM-dd') === today);
     return todayTokens.length + 1;
   };
 
@@ -220,9 +220,8 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   
   const addToken = (token: Omit<Token, 'id' | 'tokenNo' | 'date'>) => {
     setTokens(prev => {
-        const today = format(new Date(), 'yyyy-MM-dd');
         const tokenNo = getNextTokenNo(prev);
-        const newToken = { ...token, id: String(Date.now()), tokenNo, date: today };
+        const newToken = { ...token, id: String(Date.now()), tokenNo, date: new Date().toISOString() };
         return [...prev, newToken];
     });
   };
