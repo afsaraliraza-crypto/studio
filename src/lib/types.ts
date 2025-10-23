@@ -30,3 +30,17 @@ export interface Patient {
   mobile: string;
   cnic: string;
 }
+
+export interface Token {
+  id: string;
+  date: string;
+  tokenNo: number;
+  doctorId: string;
+  patientId: string;
+  bp: string;
+  temp: number;
+  spo2: number;
+  rbs: number;
+  hb: number;
+  uricAcid: number;
+}

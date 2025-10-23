@@ -67,7 +67,9 @@ export default function Home() {
                 <DropdownMenuItem asChild>
                   <Link href="/opd/add-patient">Add New Patient</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>Add Token</DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/opd/add-token">Add Token</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem>Reports</DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/opd/settings">Settings</Link>

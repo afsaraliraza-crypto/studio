@@ -1,8 +1,9 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { Product, Doctor, Address, Patient } from '@/lib/types';
+import type { Product, Doctor, Address, Patient, Token } from '@/lib/types';
 import { sampleProducts } from '@/lib/sample-data';
+import { format } from 'date-fns';
 
 interface AppContextType {
   products: Product[];
@@ -30,6 +31,9 @@ interface AppContextType {
   addPatient: (patient: Omit<Patient, 'id' | 'mrn'>) => void;
   updatePatient: (id: string, patient: Omit<Patient, 'id'>) => void;
   getNextMrn: () => string;
+  tokens: Token[];
+  addToken: (token: Omit<Token, 'id' | 'tokenNo' | 'date'>) => void;
+  getNextTokenNo: () => number;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -44,6 +48,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [patients, setPatients] = useState<Patient[]>([]);
+  const [tokens, setTokens] = useState<Token[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
 
   const getNextMrn = (currentPatients: Patient[] = patients): string => {
@@ -59,6 +64,12 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     
     const nextMrnNumber = lastMrnNumber + 1;
     return `RMC-${String(nextMrnNumber).padStart(3, '0')}`;
+  };
+
+  const getNextTokenNo = (currentTokens: Token[] = tokens): number => {
+    const today = format(new Date(), 'yyyy-MM-dd');
+    const todayTokens = currentTokens.filter(t => t.date === today);
+    return todayTokens.length + 1;
   };
 
   useEffect(() => {
@@ -105,11 +116,8 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
         let parsedPatients: Patient[] = JSON.parse(storedPatients);
         let nextMrnNumber = 1;
         
-        // Ensure all patients have an MRN
         const updatedPatients = parsedPatients.map(p => {
           if (!p.mrn) {
-            // This is a simplified way to assign MRNs to old data.
-            // A more robust solution might be needed for large existing datasets.
             const mrn = `RMC-${String(nextMrnNumber).padStart(3, '0')}`;
             nextMrnNumber++;
             return { ...p, mrn };
@@ -121,6 +129,11 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
           return p;
         });
         setPatients(updatedPatients);
+      }
+      
+      const storedTokens = localStorage.getItem('tokens');
+      if (storedTokens) {
+        setTokens(JSON.parse(storedTokens));
       }
 
     } catch (error) {
@@ -140,11 +153,12 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('doctors', JSON.stringify(doctors));
         localStorage.setItem('addresses', JSON.stringify(addresses));
         localStorage.setItem('patients', JSON.stringify(patients));
+        localStorage.setItem('tokens', JSON.stringify(tokens));
       } catch (error) {
         console.error("Failed to save to localStorage", error);
       }
     }
-  }, [products, showZeroStock, settingsPassword, opdSettingsPassword, doctors, addresses, patients, isInitialized]);
+  }, [products, showZeroStock, settingsPassword, opdSettingsPassword, doctors, addresses, patients, tokens, isInitialized]);
 
 
   const importSampleData = () => {
@@ -202,6 +216,15 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   const updatePatient = (id: string, updatedPatient: Omit<Patient, 'id'>) => {
     setPatients(prev => prev.map(p => p.id === id ? { ...updatedPatient, id } : p));
   };
+  
+  const addToken = (token: Omit<Token, 'id' | 'tokenNo' | 'date'>) => {
+    setTokens(prev => {
+        const today = format(new Date(), 'yyyy-MM-dd');
+        const tokenNo = getNextTokenNo(prev);
+        const newToken = { ...token, id: String(Date.now()), tokenNo, date: today };
+        return [...prev, newToken];
+    });
+  };
 
 
   const value = {
@@ -230,6 +253,9 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     addPatient,
     updatePatient,
     getNextMrn: () => getNextMrn(),
+    tokens,
+    addToken,
+    getNextTokenNo: () => getNextTokenNo(),
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
