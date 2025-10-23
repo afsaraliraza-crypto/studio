@@ -132,12 +132,9 @@ export default function MakePrescription() {
                         prescriptionItems.map(item => (
                             <TableRow key={item.product.id}>
                               <TableCell>
-                                <div className="font-medium">{item.product.productName}</div>
-                                <div className="text-sm text-muted-foreground">{item.product.genericName}</div>
-                                <div className="flex items-center gap-2 mt-2">
-                                  <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => handleQuantityChange(item.product.id, item.quantity - 1)} disabled={item.quantity <= 1}>-</Button>
-                                  <span className="font-bold text-blue-800 w-4 text-center">{item.quantity}</span>
-                                  <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => handleQuantityChange(item.product.id, item.quantity + 1)} disabled={item.quantity >= item.product.stock}>+</Button>
+                                <div className="font-medium">
+                                    {item.product.productName}
+                                    <span className="text-sm text-muted-foreground ml-2">{item.product.genericName}</span>
                                 </div>
                               </TableCell>
                               <TableCell className="text-right">
