@@ -7,9 +7,21 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { KeyRound, Plus, UserPlus, Home, List } from 'lucide-react';
+import { KeyRound, Plus, UserPlus, Home, List, Trash2 } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import Link from 'next/link';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+
 
 function OpdSettingsPasswordDialog({ onSuccess }: { onSuccess: () => void }) {
   const [password, setPassword] = useState('');
@@ -72,7 +84,8 @@ function OpdSettings() {
   const { 
       opdSettingsPassword, setOpdSettingsPassword,
       doctors, addDoctor,
-      addresses, addAddress 
+      addresses, addAddress,
+      deleteOpdData
   } = useAppContext();
   const { toast } = useToast();
   
@@ -125,6 +138,15 @@ function OpdSettings() {
     toast({ title: 'Success', description: `Address has been added.`, className: 'bg-secondary text-secondary-foreground' });
     setAddress('');
   }
+
+  const handleDeleteData = () => {
+    deleteOpdData();
+    toast({
+      title: 'Database Deleted',
+      description: 'All OPD data has been removed.',
+      variant: 'destructive',
+    });
+  };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -241,6 +263,39 @@ function OpdSettings() {
                             )}
                         </TableBody>
                     </Table>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="text-lg">Database Management</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex items-center justify-between">
+                        <p className="text-muted-foreground">Permanently delete all OPD data.</p>
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="destructive">
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    Delete OPD Database
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete all
+                                OPD data (doctors, addresses, patients, and tokens) from your browser's storage.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDeleteData} className="bg-destructive hover:bg-destructive/90">
+                                Yes, delete it
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    </div>
                 </CardContent>
             </Card>
         </div>
