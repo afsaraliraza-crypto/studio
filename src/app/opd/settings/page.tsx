@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { KeyRound, Plus, UserPlus, Home, List } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import Link from 'next/link';
 
 function OpdSettingsPasswordDialog({ onSuccess }: { onSuccess: () => void }) {
   const [password, setPassword] = useState('');
