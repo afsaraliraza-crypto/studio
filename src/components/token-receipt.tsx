@@ -39,6 +39,19 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
     width: '100%',
     borderCollapse: 'collapse',
   };
+  
+  const vitalsTableStyle: React.CSSProperties = {
+    width: '100%',
+    borderCollapse: 'collapse',
+    border: '1px solid #000',
+    marginTop: '15px'
+  }
+  
+  const vitalsTdStyle: React.CSSProperties = {
+    border: '1px solid #000',
+    padding: '4px',
+    height: '24px'
+  }
 
   const tdStyle: React.CSSProperties = {
     padding: '2px 0',
@@ -104,46 +117,36 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
       
       <hr style={hrStyle} />
 
-      <table style={{...tableStyle, textAlign: 'center'}}>
-        <thead>
-          <tr>
-            <th>BP</th>
-            <th>Pulse</th>
-            <th>Temp</th>
-            <th>Height/Weight</th>
-          </tr>
-        </thead>
+      <table style={vitalsTableStyle}>
         <tbody>
-          <tr>
-            <td>{token.bp || ''}</td>
-            <td>{token.pulse || ''}</td>
-            <td>{token.temp ? `${token.temp}°F` : ''}</td>
-            <td>{token.heightWeight || ''}</td>
-          </tr>
-        </tbody>
-      </table>
-      
-      <br />
-      <br />
-
-      <hr style={hrStyle} />
-
-      <table style={{...tableStyle, textAlign: 'center'}}>
-        <thead>
-          <tr>
-            <th>SPO2</th>
-            <th>RBS</th>
-            <th>Hb</th>
-            <th>Uric Acid</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>{token.spo2 || ''}</td>
-            <td>{token.rbs || ''}</td>
-            <td>{token.hb || ''}</td>
-            <td>{token.uricAcid || ''}</td>
-          </tr>
+            <tr>
+                <td style={{...vitalsTdStyle, width: '40%'}}>BLOOD PRESSURE</td>
+                <td style={vitalsTdStyle}></td>
+            </tr>
+            <tr>
+                <td style={vitalsTdStyle}>TEMPERATURE</td>
+                <td style={vitalsTdStyle}></td>
+            </tr>
+            <tr>
+                <td style={vitalsTdStyle}>HEIGHT/WEIGHT</td>
+                <td style={vitalsTdStyle}></td>
+            </tr>
+            <tr>
+                <td style={vitalsTdStyle}>SPO2</td>
+                <td style={vitalsTdStyle}></td>
+            </tr>
+            <tr>
+                <td style={vitalsTdStyle}>RBS</td>
+                <td style={vitalsTdStyle}></td>
+            </tr>
+            <tr>
+                <td style={vitalsTdStyle}>Hb</td>
+                <td style={vitalsTdStyle}></td>
+            </tr>
+            <tr>
+                <td style={vitalsTdStyle}>URIC ACID</td>
+                <td style={vitalsTdStyle}></td>
+            </tr>
         </tbody>
       </table>
 
