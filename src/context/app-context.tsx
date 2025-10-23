@@ -27,8 +27,9 @@ interface AppContextType {
   addresses: Address[];
   addAddress: (address: Omit<Address, 'id'>) => void;
   patients: Patient[];
-  addPatient: (patient: Omit<Patient, 'id'>) => void;
+  addPatient: (patient: Omit<Patient, 'id' | 'mrn'>) => void;
   updatePatient: (id: string, patient: Omit<Patient, 'id'>) => void;
+  getNextMrn: () => string;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -157,8 +158,23 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     setAddresses(prev => [...prev, { ...address, id: String(Date.now()) }]);
   };
 
-  const addPatient = (patient: Omit<Patient, 'id'>) => {
-    setPatients(prev => [...prev, { ...patient, id: String(Date.now()) }]);
+  const getNextMrn = () => {
+    const lastPatient = patients.length > 0 ? patients.reduce((max, p) => {
+      const pMrn = parseInt(p.mrn.split('-')[1]);
+      const maxMrn = parseInt(max.mrn.split('-')[1]);
+      return pMrn > maxMrn ? p : max;
+    }) : null;
+    
+    let nextMrnNumber = 1;
+    if (lastPatient) {
+      nextMrnNumber = parseInt(lastPatient.mrn.split('-')[1]) + 1;
+    }
+    return `RMC-${String(nextMrnNumber).padStart(3, '0')}`;
+  };
+
+  const addPatient = (patient: Omit<Patient, 'id' | 'mrn'>) => {
+    const newMrn = getNextMrn();
+    setPatients(prev => [...prev, { ...patient, id: String(Date.now()), mrn: newMrn }]);
   };
 
   const updatePatient = (id: string, updatedPatient: Omit<Patient, 'id'>) => {
@@ -190,7 +206,8 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     addAddress,
     patients,
     addPatient,
-    updatePatient
+    updatePatient,
+    getNextMrn,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

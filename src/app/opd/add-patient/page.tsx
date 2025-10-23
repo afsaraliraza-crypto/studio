@@ -13,7 +13,7 @@ import { UserPlus, List, Search, Pencil, UserRoundPlus } from 'lucide-react';
 import type { Patient } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-const emptyPatient: Omit<Patient, 'id'> = {
+const emptyPatient: Omit<Patient, 'id' | 'mrn'> = {
   name: '',
   gender: 'Male',
   age: 0,
@@ -23,12 +23,20 @@ const emptyPatient: Omit<Patient, 'id'> = {
 };
 
 export default function AddPatientPage() {
-  const { addPatient, addresses, patients, updatePatient } = useAppContext();
+  const { addPatient, addresses, patients, updatePatient, getNextMrn } = useAppContext();
   const { toast } = useToast();
 
-  const [formData, setFormData] = useState<Omit<Patient, 'id'>>(emptyPatient);
-  const [editingPatientId, setEditingPatientId] = useState<string | null>(null);
+  const [formData, setFormData] = useState<Omit<Patient, 'id' | 'mrn'>>(emptyPatient);
+  const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [nextMrn, setNextMrn] = useState('');
+
+  useEffect(() => {
+    if (!editingPatient) {
+      setNextMrn(getNextMrn());
+    }
+  }, [patients, editingPatient, getNextMrn]);
+
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -41,7 +49,7 @@ export default function AddPatientPage() {
   
   const resetForm = () => {
     setFormData(emptyPatient);
-    setEditingPatientId(null);
+    setEditingPatient(null);
   }
 
   const handleSubmit = () => {
@@ -55,8 +63,8 @@ export default function AddPatientPage() {
       return;
     }
 
-    if (editingPatientId) {
-        updatePatient(editingPatientId, { ...formData, age: Number(age) });
+    if (editingPatient) {
+        updatePatient(editingPatient.id, { ...formData, age: Number(age), mrn: editingPatient.mrn });
         toast({
             title: 'Patient Updated',
             description: `${name} has been successfully updated.`,
@@ -74,7 +82,7 @@ export default function AddPatientPage() {
   };
 
   const handleEditClick = (patient: Patient) => {
-    setEditingPatientId(patient.id);
+    setEditingPatient(patient);
     setFormData({
         name: patient.name,
         gender: patient.gender,
@@ -85,12 +93,19 @@ export default function AddPatientPage() {
     });
   }
 
-  const filteredPatients = useMemo(() => {
-    return patients.filter(patient =>
-        patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        patient.cnic.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        patient.mobile.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+  const filteredAndSortedPatients = useMemo(() => {
+    return patients
+        .filter(patient =>
+            patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            patient.cnic.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            patient.mobile.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            patient.mrn.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+        .sort((a, b) => {
+            const mrnB = parseInt(b.mrn.split('-')[1]);
+            const mrnA = parseInt(a.mrn.split('-')[1]);
+            return mrnB - mrnA;
+        });
   }, [patients, searchTerm]);
 
   return (
@@ -108,11 +123,15 @@ export default function AddPatientPage() {
           <div className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>{editingPatientId ? 'Edit Patient' : 'Patient Information'}</CardTitle>
+                <CardTitle>{editingPatient ? 'Edit Patient' : 'Patient Information'}</CardTitle>
                 <CardDescription>All fields are required.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="mrn">Patient MR #</Label>
+                    <Input id="mrn" value={editingPatient ? editingPatient.mrn : nextMrn} readOnly className="bg-muted" />
+                  </div>
                   <div className="space-y-2">
                     <Label htmlFor="name">Patient Name</Label>
                     <Input id="name" value={formData.name} onChange={handleInputChange} placeholder="e.g., John Doe" />
@@ -156,18 +175,18 @@ export default function AddPatientPage() {
                     <Input id="mobile" value={formData.mobile} onChange={handleInputChange} placeholder="e.g., 03001234567" />
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="cnic">Patient CNIC</Label>
                     <Input id="cnic" value={formData.cnic} onChange={handleInputChange} placeholder="e.g., 35202-1234567-8" />
                   </div>
                 </div>
 
                 <div className="flex justify-end pt-2 gap-2">
-                  {editingPatientId && (
+                  {editingPatient && (
                     <Button variant="outline" onClick={resetForm}>Cancel</Button>
                   )}
                   <Button onClick={handleSubmit}>
-                    {editingPatientId ? <><Pencil className="mr-2 h-4 w-4" />Update Patient</> : <><UserRoundPlus className="mr-2 h-4 w-4" />Add Patient</>}
+                    {editingPatient ? <><Pencil className="mr-2 h-4 w-4" />Update Patient</> : <><UserRoundPlus className="mr-2 h-4 w-4" />Add Patient</>}
                   </Button>
                 </div>
               </CardContent>
@@ -184,7 +203,7 @@ export default function AddPatientPage() {
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                         <Input
                             type="text"
-                            placeholder="Search by name, CNIC, or mobile..."
+                            placeholder="Search by MR#, Name, CNIC, or Mobile..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="pl-10 bg-accent border-0 focus-visible:ring-primary"
@@ -193,6 +212,7 @@ export default function AddPatientPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                <TableHead>MR #</TableHead>
                                 <TableHead>Name</TableHead>
                                 <TableHead>Age</TableHead>
                                 <TableHead>Mobile</TableHead>
@@ -201,8 +221,9 @@ export default function AddPatientPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {filteredPatients.length > 0 ? filteredPatients.map(patient => (
+                            {filteredAndSortedPatients.length > 0 ? filteredAndSortedPatients.map(patient => (
                                 <TableRow key={patient.id}>
+                                    <TableCell>{patient.mrn}</TableCell>
                                     <TableCell>{patient.name}</TableCell>
                                     <TableCell>{patient.age}</TableCell>
                                     <TableCell>{patient.mobile}</TableCell>

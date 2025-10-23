@@ -22,6 +22,7 @@ export interface Address {
 
 export interface Patient {
   id: string;
+  mrn: string;
   name: string;
   gender: 'Male' | 'Female' | 'Other';
   age: number;
