@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useAppContext } from '@/context/app-context';
 import { Button } from '@/components/ui/button';
@@ -31,11 +31,17 @@ export default function AddPatientPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [nextMrn, setNextMrn] = useState('');
 
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     if (!editingPatient) {
       setNextMrn(getNextMrn());
     }
   }, [patients, editingPatient, getNextMrn]);
+
+  useEffect(() => {
+    nameInputRef.current?.focus();
+  }, []);
 
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -50,6 +56,7 @@ export default function AddPatientPage() {
   const resetForm = () => {
     setFormData(emptyPatient);
     setEditingPatient(null);
+    nameInputRef.current?.focus();
   }
 
   const handleSubmit = () => {
@@ -91,6 +98,7 @@ export default function AddPatientPage() {
         mobile: patient.mobile,
         cnic: patient.cnic,
     });
+    nameInputRef.current?.focus();
   }
 
   const filteredAndSortedPatients = useMemo(() => {
@@ -134,7 +142,7 @@ export default function AddPatientPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="name">Patient Name</Label>
-                    <Input id="name" value={formData.name} onChange={handleInputChange} placeholder="e.g., John Doe" />
+                    <Input id="name" ref={nameInputRef} value={formData.name} onChange={handleInputChange} placeholder="e.g., John Doe" />
                   </div>
 
                   <div className="space-y-2">
@@ -212,23 +220,23 @@ export default function AddPatientPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>MR #</TableHead>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Age</TableHead>
-                                <TableHead>Mobile</TableHead>
-                                <TableHead>CNIC</TableHead>
-                                <TableHead>Actions</TableHead>
+                                <TableHead className='py-2'>MR #</TableHead>
+                                <TableHead className='py-2'>Name</TableHead>
+                                <TableHead className='py-2'>Age</TableHead>
+                                <TableHead className='py-2'>Mobile</TableHead>
+                                <TableHead className='py-2'>CNIC</TableHead>
+                                <TableHead className='py-2'>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {filteredAndSortedPatients.length > 0 ? filteredAndSortedPatients.map(patient => (
                                 <TableRow key={patient.id}>
-                                    <TableCell>{patient.mrn}</TableCell>
-                                    <TableCell>{patient.name}</TableCell>
-                                    <TableCell>{patient.age}</TableCell>
-                                    <TableCell>{patient.mobile}</TableCell>
-                                    <TableCell>{patient.cnic}</TableCell>
-                                    <TableCell>
+                                    <TableCell className='py-1.5'>{patient.mrn}</TableCell>
+                                    <TableCell className='py-1.5'>{patient.name}</TableCell>
+                                    <TableCell className='py-1.5'>{patient.age}</TableCell>
+                                    <TableCell className='py-1.5'>{patient.mobile}</TableCell>
+                                    <TableCell className='py-1.5'>{patient.cnic}</TableCell>
+                                    <TableCell className='py-1.5'>
                                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(patient)}>
                                             <Pencil className="h-4 w-4"/>
                                         </Button>
