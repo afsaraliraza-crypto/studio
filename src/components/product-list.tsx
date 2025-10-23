@@ -16,7 +16,8 @@ export default function ProductList() {
       .filter(product => showZeroStock || product.stock > 0)
       .filter(product =>
         product.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.genericName.toLowerCase().includes(searchTerm.toLowerCase())
+        product.genericName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        product.category.toLowerCase().includes(searchTerm.toLowerCase())
       );
   }, [products, showZeroStock, searchTerm]);
 
@@ -26,7 +27,7 @@ export default function ProductList() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <Input
           type="text"
-          placeholder="Search by Product or Generic Name..."
+          placeholder="Search by Product, Generic Name, or Category..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="pl-10 bg-accent border-0 focus-visible:ring-primary"
@@ -38,6 +39,8 @@ export default function ProductList() {
             <TableRow>
               <TableHead>Product Name</TableHead>
               <TableHead>Generic Name</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead>Pack Size</TableHead>
               <TableHead className="text-right">Stock</TableHead>
               <TableHead className="text-right">Price (USD)</TableHead>
             </TableRow>
@@ -48,6 +51,8 @@ export default function ProductList() {
                 <TableRow key={product.id}>
                   <TableCell className="font-medium">{product.productName}</TableCell>
                   <TableCell>{product.genericName}</TableCell>
+                  <TableCell>{product.category}</TableCell>
+                  <TableCell>{product.packSize}</TableCell>
                   <TableCell className="text-right">
                     {product.stock > 0 ? (
                       <Badge variant={product.stock < 20 ? 'destructive' : 'secondary'} className="bg-green-100 text-green-800">
@@ -62,7 +67,7 @@ export default function ProductList() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center">
+                <TableCell colSpan={6} className="h-24 text-center">
                   No products found.
                 </TableCell>
               </TableRow>

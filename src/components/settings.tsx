@@ -17,20 +17,13 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Upload, Trash2 } from 'lucide-react';
+import ImportDialog from './import-dialog';
+import { useState } from 'react';
 
 export default function Settings() {
-  const { showZeroStock, setShowZeroStock, importSampleData, deleteDatabase } = useAppContext();
+  const { showZeroStock, setShowZeroStock, deleteDatabase } = useAppContext();
   const { toast } = useToast();
-
-  const handleImport = () => {
-    importSampleData();
-    toast({
-      title: 'Data Imported',
-      description: 'Sample product data has been loaded.',
-      variant: 'default',
-      className: 'bg-secondary text-secondary-foreground'
-    });
-  };
+  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
 
   const handleDelete = () => {
     deleteDatabase();
@@ -61,11 +54,12 @@ export default function Settings() {
         <h3 className="text-lg font-semibold mb-4">Database Management</h3>
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-muted-foreground">Import data from a file (loads sample data).</p>
-            <Button onClick={handleImport}>
+            <p className="text-muted-foreground">Import data from a file.</p>
+            <Button onClick={() => setIsImportDialogOpen(true)}>
               <Upload className="mr-2 h-4 w-4" />
               Import Data
             </Button>
+            <ImportDialog isOpen={isImportDialogOpen} onOpenChange={setIsImportDialogOpen} />
           </div>
           <div className="flex items-center justify-between">
             <p className="text-muted-foreground">Permanently delete the entire database.</p>

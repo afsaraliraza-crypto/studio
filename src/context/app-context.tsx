@@ -10,6 +10,7 @@ interface AppContextType {
   showZeroStock: boolean;
   setShowZeroStock: React.Dispatch<React.SetStateAction<boolean>>;
   importSampleData: () => void;
+  importProducts: (newProducts: Product[]) => void;
   deleteDatabase: () => void;
   updateStock: (productId: string, quantity: number) => void;
 }
@@ -67,6 +68,10 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   const importSampleData = () => {
     setProducts(sampleProducts);
   };
+  
+  const importProducts = (newProducts: Product[]) => {
+    setProducts(newProducts);
+  };
 
   const deleteDatabase = () => {
     setProducts([]);
@@ -86,6 +91,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     showZeroStock,
     setShowZeroStock,
     importSampleData,
+    importProducts,
     deleteDatabase,
     updateStock
   };
