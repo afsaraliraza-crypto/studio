@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { Product } from '@/lib/types';
+import type { Product, Doctor, Address } from '@/lib/types';
 import { sampleProducts } from '@/lib/sample-data';
 
 interface AppContextType {
@@ -22,6 +22,10 @@ interface AppContextType {
   setOpdSettingsPassword: React.Dispatch<React.SetStateAction<string>>;
   isOpdSettingsAuthenticated: boolean;
   setOpdSettingsAuthenticated: React.Dispatch<React.SetStateAction<boolean>>;
+  doctors: Doctor[];
+  addDoctor: (doctor: Omit<Doctor, 'id'>) => void;
+  addresses: Address[];
+  addAddress: (address: Omit<Address, 'id'>) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -33,6 +37,8 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   const [isSettingsAuthenticated, setSettingsAuthenticated] = useState<boolean>(false);
   const [opdSettingsPassword, setOpdSettingsPassword] = useState<string>('0000');
   const [isOpdSettingsAuthenticated, setOpdSettingsAuthenticated] = useState<boolean>(false);
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [addresses, setAddresses] = useState<Address[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -63,6 +69,16 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
       } else {
         localStorage.setItem('opdSettingsPassword', JSON.stringify('0000'));
       }
+      
+      const storedDoctors = localStorage.getItem('doctors');
+      if (storedDoctors) {
+        setDoctors(JSON.parse(storedDoctors));
+      }
+      
+      const storedAddresses = localStorage.getItem('addresses');
+      if (storedAddresses) {
+        setAddresses(JSON.parse(storedAddresses));
+      }
 
     } catch (error) {
       console.error("Failed to access localStorage", error);
@@ -75,41 +91,16 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     if (isInitialized) {
       try {
         localStorage.setItem('products', JSON.stringify(products));
-      } catch (error) {
-        console.error("Failed to save products to localStorage", error);
-      }
-    }
-  }, [products, isInitialized]);
-
-  useEffect(() => {
-    if (isInitialized) {
-      try {
         localStorage.setItem('showZeroStock', JSON.stringify(showZeroStock));
+        localStorage.setItem('settingsPassword', JSON.stringify(settingsPassword));
+        localStorage.setItem('opdSettingsPassword', JSON.stringify(opdSettingsPassword));
+        localStorage.setItem('doctors', JSON.stringify(doctors));
+        localStorage.setItem('addresses', JSON.stringify(addresses));
       } catch (error) {
-        console.error("Failed to save showZeroStock to localStorage", error);
+        console.error("Failed to save to localStorage", error);
       }
     }
-  }, [showZeroStock, isInitialized]);
-
-  useEffect(() => {
-    if (isInitialized) {
-        try {
-            localStorage.setItem('settingsPassword', JSON.stringify(settingsPassword));
-        } catch (error) {
-            console.error("Failed to save settingsPassword to localStorage", error);
-        }
-    }
-  }, [settingsPassword, isInitialized]);
-
-  useEffect(() => {
-    if (isInitialized) {
-        try {
-            localStorage.setItem('opdSettingsPassword', JSON.stringify(opdSettingsPassword));
-        } catch (error) {
-            console.error("Failed to save opdSettingsPassword to localStorage", error);
-        }
-    }
-    }, [opdSettingsPassword, isInitialized]);
+  }, [products, showZeroStock, settingsPassword, opdSettingsPassword, doctors, addresses, isInitialized]);
 
 
   const importSampleData = () => {
@@ -138,7 +129,6 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
         if (productIds.includes(p.id)) {
             return { ...p, status: status };
         }
-        // If a product was previously 'short-expiry' but is not in the current selection, clear its status
         if (p.status === 'short-expiry' && !productIds.includes(p.id)) {
             const newProd = {...p};
             delete newProd.status;
@@ -148,6 +138,15 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
       })
     );
   };
+
+  const addDoctor = (doctor: Omit<Doctor, 'id'>) => {
+    setDoctors(prev => [...prev, { ...doctor, id: String(Date.now()) }]);
+  };
+  
+  const addAddress = (address: Omit<Address, 'id'>) => {
+    setAddresses(prev => [...prev, { ...address, id: String(Date.now()) }]);
+  };
+
 
   const value = {
     products,
@@ -166,7 +165,11 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     opdSettingsPassword,
     setOpdSettingsPassword,
     isOpdSettingsAuthenticated,
-    setOpdSettingsAuthenticated
+    setOpdSettingsAuthenticated,
+    doctors,
+    addDoctor,
+    addresses,
+    addAddress,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

@@ -8,3 +8,14 @@ export interface Product {
   price: number;
   status?: 'short-expiry';
 }
+
+export interface Doctor {
+  id: string;
+  name: string;
+  specialty: string;
+}
+
+export interface Address {
+  id: string;
+  location: string;
+}

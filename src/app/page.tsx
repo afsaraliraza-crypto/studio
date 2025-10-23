@@ -16,13 +16,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from '@/components/ui/button';
-import OpdSettingsDialog from '@/components/opd/opd-settings-dialog';
+import Link from 'next/link';
 
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('product-list');
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
-  const [isOpdSettingsOpen, setIsOpdSettingsOpen] = useState(false);
   const { isSettingsAuthenticated, setSettingsAuthenticated } = useAppContext();
 
   const handleTabChange = (value: string) => {
@@ -68,7 +67,9 @@ export default function Home() {
                 <DropdownMenuItem>Add New Patient</DropdownMenuItem>
                 <DropdownMenuItem>Add Token</DropdownMenuItem>
                 <DropdownMenuItem>Reports</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setIsOpdSettingsOpen(true)}>Settings</DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/opd/settings">Settings</Link>
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -118,10 +119,6 @@ export default function Home() {
           onSuccess={handlePasswordSuccess}
         />
         
-        <OpdSettingsDialog
-          isOpen={isOpdSettingsOpen}
-          onOpenChange={setIsOpdSettingsOpen}
-        />
       </div>
     </main>
   );
