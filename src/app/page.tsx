@@ -12,10 +12,10 @@ export default function Home() {
     <main className="min-h-screen bg-background p-4 sm:p-8">
       <div className="max-w-7xl mx-auto">
         <header className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-800">RMC Pharmacy Database</h1>
+          <h1 className="text-3xl font-bold text-foreground">RMC Pharmacy Database</h1>
         </header>
         <Tabs defaultValue="product-list" className="w-full">
-          <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 sm:w-auto mb-4">
+          <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 sm:w-auto mb-4 bg-primary text-primary-foreground">
             <TabsTrigger value="product-list">
               <List className="mr-2 h-4 w-4" />
               Product List
