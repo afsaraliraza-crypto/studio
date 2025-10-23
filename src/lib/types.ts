@@ -38,7 +38,9 @@ export interface Token {
   doctorId: string;
   patientId: string;
   bp: string;
+  pulse: string;
   temp: number;
+  heightWeight: string;
   spo2: number;
   rbs: number;
   hb: number;

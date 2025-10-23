@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useAppContext } from '@/context/app-context';
 import { Button } from '@/components/ui/button';
@@ -9,16 +9,20 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Ticket, List } from 'lucide-react';
-import type { Token } from '@/lib/types';
+import { Ticket, List, Printer, Pencil } from 'lucide-react';
+import type { Patient, Token } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { format } from 'date-fns';
+import { useReactToPrint } from 'react-to-print';
+import TokenReceipt from '@/components/token-receipt';
 
 const emptyToken: Omit<Token, 'id' | 'tokenNo' | 'date'> = {
   doctorId: '',
   patientId: '',
   bp: '',
+  pulse: '',
   temp: 0,
+  heightWeight: '',
   spo2: 0,
   rbs: 0,
   hb: 0,
@@ -26,15 +30,32 @@ const emptyToken: Omit<Token, 'id' | 'tokenNo' | 'date'> = {
 };
 
 export default function AddTokenPage() {
-  const { doctors, patients, tokens, addToken, getNextTokenNo } = useAppContext();
+  const { doctors, patients, tokens, addToken, getNextTokenNo, updateToken } = useAppContext();
   const { toast } = useToast();
 
   const [formData, setFormData] = useState<Omit<Token, 'id' | 'tokenNo' | 'date'>>(emptyToken);
   const [nextTokenNo, setNextTokenNo] = useState(0);
+  const [editingToken, setEditingToken] = useState<Token | null>(null);
+
+  const receiptRef = useRef<HTMLDivElement>(null);
+  const [tokenToPrint, setTokenToPrint] = useState<Token | null>(null);
+  
+  const handlePrint = useReactToPrint({
+    content: () => receiptRef.current,
+    onAfterPrint: () => setTokenToPrint(null),
+  });
 
   useEffect(() => {
-    setNextTokenNo(getNextTokenNo());
-  }, [tokens, getNextTokenNo]);
+    if (tokenToPrint) {
+      handlePrint();
+    }
+  }, [tokenToPrint, handlePrint]);
+
+  useEffect(() => {
+    if (!editingToken) {
+      setNextTokenNo(getNextTokenNo());
+    }
+  }, [tokens, editingToken, getNextTokenNo]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -48,6 +69,7 @@ export default function AddTokenPage() {
   
   const resetForm = () => {
     setFormData(emptyToken);
+    setEditingToken(null);
   }
 
   const handleSubmit = () => {
@@ -60,16 +82,44 @@ export default function AddTokenPage() {
       return;
     }
 
-    addToken(formData);
-    toast({
-      title: 'Token Added',
-      description: `Token #${nextTokenNo} has been successfully generated.`,
-      className: 'bg-secondary text-secondary-foreground'
-    });
-    
+    if (editingToken) {
+      updateToken(editingToken.id, {
+        ...formData,
+        date: editingToken.date,
+        tokenNo: editingToken.tokenNo,
+      });
+      toast({
+        title: 'Token Updated',
+        description: `Token #${editingToken.tokenNo} has been successfully updated.`,
+        className: 'bg-secondary text-secondary-foreground'
+      });
+    } else {
+      addToken(formData);
+      toast({
+        title: 'Token Added',
+        description: `Token #${nextTokenNo} has been successfully generated.`,
+        className: 'bg-secondary text-secondary-foreground'
+      });
+    }
     resetForm();
   };
   
+  const handleEditClick = (token: Token) => {
+    setEditingToken(token);
+    setFormData({
+      doctorId: token.doctorId,
+      patientId: token.patientId,
+      bp: token.bp,
+      pulse: token.pulse,
+      temp: token.temp,
+      heightWeight: token.heightWeight,
+      spo2: token.spo2,
+      rbs: token.rbs,
+      hb: token.hb,
+      uricAcid: token.uricAcid,
+    });
+  };
+
   const sortedPatients = useMemo(() => {
     return [...patients].sort((a, b) => {
         const mrnB = b.mrn ? parseInt(b.mrn.split('-')[1]) : 0;
@@ -79,11 +129,13 @@ export default function AddTokenPage() {
   }, [patients]);
 
   const sortedTokens = useMemo(() => {
-    return [...tokens].sort((a, b) => b.tokenNo - a.tokenNo);
+    const today = format(new Date(), 'yyyy-MM-dd');
+    return [...tokens]
+      .filter(t => t.date === today)
+      .sort((a, b) => b.tokenNo - a.tokenNo);
   }, [tokens]);
   
-  const getPatientName = (patientId: string) => patients.find(p => p.id === patientId)?.name || 'N/A';
-  const getDoctorName = (doctorId: string) => doctors.find(d => d.id === doctorId)?.name || 'N/A';
+  const getPatient = (patientId: string): Patient | undefined => patients.find(p => p.id === patientId);
 
 
   return (
@@ -93,7 +145,7 @@ export default function AddTokenPage() {
           <Button asChild variant="outline">
             <Link href="/"> &larr; Back to Home</Link>
           </Button>
-          <h1 className="text-3xl font-bold text-foreground mt-4">Add New Token</h1>
+          <h1 className="text-3xl font-bold text-foreground mt-4">{editingToken ? 'Edit Token' : 'Add New Token'}</h1>
           <p className="text-muted-foreground">Generate a new OPD token and record patient vitals.</p>
         </header>
 
@@ -108,14 +160,14 @@ export default function AddTokenPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="date">Date</Label>
-                    <Input id="date" value={format(new Date(), 'PPP')} readOnly className="bg-muted" />
+                    <Input id="date" value={editingToken ? format(new Date(editingToken.date), 'PPP') : format(new Date(), 'PPP')} readOnly className="bg-muted" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="tokenNo">Token No.</Label>
-                    <Input id="tokenNo" value={nextTokenNo} readOnly className="bg-muted" />
+                    <Input id="tokenNo" value={editingToken ? editingToken.tokenNo : nextTokenNo} readOnly className="bg-muted" />
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="doctorId">Doctor</Label>
                     <Select onValueChange={(value) => handleSelectChange('doctorId', value)} value={formData.doctorId}>
                         <SelectTrigger id="doctorId">
@@ -129,7 +181,7 @@ export default function AddTokenPage() {
                     </Select>
                   </div>
                   
-                  <div className="space-y-2">
+                  <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="patientId">Patient</Label>
                     <Select onValueChange={(value) => handleSelectChange('patientId', value)} value={formData.patientId}>
                         <SelectTrigger id="patientId">
@@ -148,8 +200,16 @@ export default function AddTokenPage() {
                     <Input id="bp" value={formData.bp} onChange={handleInputChange} placeholder="e.g., 120/80" />
                   </div>
                   <div className="space-y-2">
+                    <Label htmlFor="pulse">Pulse (/min)</Label>
+                    <Input id="pulse" value={formData.pulse} onChange={handleInputChange} placeholder="e.g., 72" />
+                  </div>
+                  <div className="space-y-2">
                     <Label htmlFor="temp">Temp (°F)</Label>
                     <Input id="temp" type="number" value={formData.temp || ''} onChange={handleInputChange} placeholder="e.g., 98.6" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="heightWeight">Height/Weight</Label>
+                    <Input id="heightWeight" value={formData.heightWeight} onChange={handleInputChange} placeholder="e.g., 5'8'' / 70kg" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="spo2">SP02 (%)</Label>
@@ -170,8 +230,11 @@ export default function AddTokenPage() {
                 </div>
 
                 <div className="flex justify-end pt-2 gap-2">
+                  {editingToken && (
+                    <Button variant="outline" onClick={resetForm}>Cancel</Button>
+                  )}
                   <Button onClick={handleSubmit}>
-                    <Ticket className="mr-2 h-4 w-4" />Generate Token
+                    {editingToken ? <><Pencil className="mr-2 h-4 w-4" />Update Token</> : <><Ticket className="mr-2 h-4 w-4" />Generate Token</>}
                   </Button>
                 </div>
               </CardContent>
@@ -181,29 +244,41 @@ export default function AddTokenPage() {
           <div className="space-y-6">
               <Card>
                 <CardHeader>
-                    <CardTitle className="text-lg flex items-center"><List className="mr-2 h-5 w-5" />Generated Tokens</CardTitle>
+                    <CardTitle className="text-lg flex items-center"><List className="mr-2 h-5 w-5" />Generated Tokens (Today)</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <Table>
                         <TableHeader>
                             <TableRow>
                                 <TableHead className='py-2'>Token #</TableHead>
-                                <TableHead className='py-2'>Date</TableHead>
+                                <TableHead className='py-2'>MR #</TableHead>
                                 <TableHead className='py-2'>Patient</TableHead>
                                 <TableHead className='py-2'>Doctor</TableHead>
+                                <TableHead className='py-2 text-right'>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {sortedTokens.length > 0 ? sortedTokens.map(token => (
+                            {sortedTokens.length > 0 ? sortedTokens.map(token => {
+                                const patient = getPatient(token.patientId);
+                                const doctor = doctors.find(d => d.id === token.doctorId);
+                                return (
                                 <TableRow key={token.id}>
-                                    <TableCell className='py-1.5'>{token.tokenNo}</TableCell>
-                                    <TableCell className='py-1.5'>{format(new Date(token.date), 'dd/MM/yy')}</TableCell>
-                                    <TableCell className='py-1.5'>{getPatientName(token.patientId)}</TableCell>
-                                    <TableCell className='py-1.5'>{getDoctorName(token.doctorId)}</TableCell>
+                                    <TableCell className='py-1.5 font-bold'>{token.tokenNo}</TableCell>
+                                    <TableCell className='py-1.5'>{patient?.mrn}</TableCell>
+                                    <TableCell className='py-1.5'>{patient?.name}</TableCell>
+                                    <TableCell className='py-1.5'>{doctor?.name}</TableCell>
+                                    <TableCell className='py-1.5 text-right'>
+                                        <Button variant="ghost" size="icon" onClick={() => setTokenToPrint(token)}>
+                                            <Printer className="h-4 w-4"/>
+                                        </Button>
+                                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(token)}>
+                                            <Pencil className="h-4 w-4"/>
+                                        </Button>
+                                    </TableCell>
                                 </TableRow>
-                            )) : (
+                            )}) : (
                                 <TableRow>
-                                    <TableCell colSpan={4} className="text-center">No tokens generated today.</TableCell>
+                                    <TableCell colSpan={5} className="text-center">No tokens generated today.</TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
@@ -211,8 +286,17 @@ export default function AddTokenPage() {
                 </CardContent>
             </Card>
           </div>
-
         </div>
+      </div>
+      <div className="hidden">
+        {tokenToPrint && (
+            <TokenReceipt 
+                ref={receiptRef}
+                token={tokenToPrint}
+                patient={getPatient(tokenToPrint.patientId)}
+                doctor={doctors.find(d => d.id === tokenToPrint.doctorId)}
+            />
+        )}
       </div>
     </main>
   );

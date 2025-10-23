@@ -33,6 +33,7 @@ interface AppContextType {
   getNextMrn: () => string;
   tokens: Token[];
   addToken: (token: Omit<Token, 'id' | 'tokenNo' | 'date'>) => void;
+  updateToken: (id: string, token: Omit<Token, 'id'>) => void;
   getNextTokenNo: () => number;
 }
 
@@ -225,6 +226,10 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
         return [...prev, newToken];
     });
   };
+  
+  const updateToken = (id: string, updatedToken: Omit<Token, 'id'>) => {
+    setTokens(prev => prev.map(t => t.id === id ? { ...updatedToken, id } : t));
+  };
 
 
   const value = {
@@ -255,6 +260,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     getNextMrn: () => getNextMrn(),
     tokens,
     addToken,
+    updateToken,
     getNextTokenNo: () => getNextTokenNo(),
   };
 
