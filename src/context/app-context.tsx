@@ -28,6 +28,7 @@ interface AppContextType {
   addAddress: (address: Omit<Address, 'id'>) => void;
   patients: Patient[];
   addPatient: (patient: Omit<Patient, 'id'>) => void;
+  updatePatient: (id: string, patient: Omit<Patient, 'id'>) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -160,6 +161,10 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     setPatients(prev => [...prev, { ...patient, id: String(Date.now()) }]);
   };
 
+  const updatePatient = (id: string, updatedPatient: Omit<Patient, 'id'>) => {
+    setPatients(prev => prev.map(p => p.id === id ? { ...updatedPatient, id } : p));
+  };
+
 
   const value = {
     products,
@@ -184,7 +189,8 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     addresses,
     addAddress,
     patients,
-    addPatient
+    addPatient,
+    updatePatient
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

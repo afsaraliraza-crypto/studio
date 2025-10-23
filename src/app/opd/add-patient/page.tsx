@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useAppContext } from '@/context/app-context';
 import { Button } from '@/components/ui/button';
@@ -9,56 +9,89 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { UserPlus, List } from 'lucide-react';
+import { UserPlus, List, Search, Pencil, UserRoundPlus } from 'lucide-react';
 import type { Patient } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
+const emptyPatient: Omit<Patient, 'id'> = {
+  name: '',
+  gender: 'Male',
+  age: 0,
+  address: '',
+  mobile: '',
+  cnic: '',
+};
+
 export default function AddPatientPage() {
-  const { addPatient, addresses, patients } = useAppContext();
+  const { addPatient, addresses, patients, updatePatient } = useAppContext();
   const { toast } = useToast();
 
-  const [patientName, setPatientName] = useState('');
-  const [gender, setGender] = useState<'Male' | 'Female' | 'Other'>();
-  const [age, setAge] = useState('');
-  const [address, setAddress] = useState('');
-  const [mobileNo, setMobileNo] = useState('');
-  const [patientCnic, setPatientCnic] = useState('');
+  const [formData, setFormData] = useState<Omit<Patient, 'id'>>(emptyPatient);
+  const [editingPatientId, setEditingPatientId] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
-  const handleAddPatient = () => {
-    if (!patientName || !gender || !age || !address || !mobileNo || !patientCnic) {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setFormData(prev => ({ ...prev, [id]: value }));
+  };
+
+  const handleSelectChange = (id: 'gender' | 'address', value: string) => {
+    setFormData(prev => ({ ...prev, [id]: value }));
+  };
+  
+  const resetForm = () => {
+    setFormData(emptyPatient);
+    setEditingPatientId(null);
+  }
+
+  const handleSubmit = () => {
+    const { name, gender, age, address, mobile, cnic } = formData;
+    if (!name || !gender || !age || !address || !mobile || !cnic) {
       toast({
         title: 'Missing Information',
-        description: 'Please fill out all fields to add a new patient.',
+        description: 'Please fill out all fields.',
         variant: 'destructive',
       });
       return;
     }
 
-    const newPatient: Omit<Patient, 'id'> = {
-      name: patientName,
-      gender,
-      age: parseInt(age, 10),
-      address,
-      mobile: mobileNo,
-      cnic: patientCnic,
-    };
-    
-    addPatient(newPatient);
-
-    toast({
-      title: 'Patient Added',
-      description: `${patientName} has been successfully added to the system.`,
-      className: 'bg-secondary text-secondary-foreground'
-    });
-
-    // Reset form
-    setPatientName('');
-    setGender(undefined);
-    setAge('');
-    setAddress('');
-    setMobileNo('');
-    setPatientCnic('');
+    if (editingPatientId) {
+        updatePatient(editingPatientId, { ...formData, age: Number(age) });
+        toast({
+            title: 'Patient Updated',
+            description: `${name} has been successfully updated.`,
+            className: 'bg-secondary text-secondary-foreground'
+        });
+    } else {
+        addPatient({ ...formData, age: Number(age) });
+        toast({
+            title: 'Patient Added',
+            description: `${name} has been successfully added.`,
+            className: 'bg-secondary text-secondary-foreground'
+        });
+    }
+    resetForm();
   };
+
+  const handleEditClick = (patient: Patient) => {
+    setEditingPatientId(patient.id);
+    setFormData({
+        name: patient.name,
+        gender: patient.gender,
+        age: patient.age,
+        address: patient.address,
+        mobile: patient.mobile,
+        cnic: patient.cnic,
+    });
+  }
+
+  const filteredPatients = useMemo(() => {
+    return patients.filter(patient =>
+        patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        patient.cnic.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        patient.mobile.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [patients, searchTerm]);
 
   return (
     <main className="min-h-screen bg-background p-4 sm:p-8">
@@ -75,19 +108,19 @@ export default function AddPatientPage() {
           <div className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Patient Information</CardTitle>
+                <CardTitle>{editingPatientId ? 'Edit Patient' : 'Patient Information'}</CardTitle>
                 <CardDescription>All fields are required.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="patient-name">Patient Name</Label>
-                    <Input id="patient-name" value={patientName} onChange={(e) => setPatientName(e.target.value)} placeholder="e.g., John Doe" />
+                    <Label htmlFor="name">Patient Name</Label>
+                    <Input id="name" value={formData.name} onChange={handleInputChange} placeholder="e.g., John Doe" />
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="gender">Gender</Label>
-                    <Select onValueChange={(value) => setGender(value as 'Male' | 'Female' | 'Other')} value={gender}>
+                    <Select onValueChange={(value) => handleSelectChange('gender', value as 'Male' | 'Female' | 'Other')} value={formData.gender}>
                         <SelectTrigger id="gender">
                             <SelectValue placeholder="Select gender" />
                         </SelectTrigger>
@@ -101,12 +134,12 @@ export default function AddPatientPage() {
 
                   <div className="space-y-2">
                     <Label htmlFor="age">Age</Label>
-                    <Input id="age" type="number" value={age} onChange={(e) => setAge(e.target.value)} placeholder="e.g., 42" />
+                    <Input id="age" type="number" value={formData.age || ''} onChange={handleInputChange} placeholder="e.g., 42" />
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="address">Address</Label>
-                    <Select onValueChange={setAddress} value={address}>
+                    <Select onValueChange={(value) => handleSelectChange('address', value)} value={formData.address}>
                         <SelectTrigger id="address">
                             <SelectValue placeholder="Select address" />
                         </SelectTrigger>
@@ -119,20 +152,22 @@ export default function AddPatientPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="mobile-no">Mobile No.</Label>
-                    <Input id="mobile-no" value={mobileNo} onChange={(e) => setMobileNo(e.target.value)} placeholder="e.g., 03001234567" />
+                    <Label htmlFor="mobile">Mobile No.</Label>
+                    <Input id="mobile" value={formData.mobile} onChange={handleInputChange} placeholder="e.g., 03001234567" />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="patient-cnic">Patient CNIC</Label>
-                    <Input id="patient-cnic" value={patientCnic} onChange={(e) => setPatientCnic(e.target.value)} placeholder="e.g., 35202-1234567-8" />
+                    <Label htmlFor="cnic">Patient CNIC</Label>
+                    <Input id="cnic" value={formData.cnic} onChange={handleInputChange} placeholder="e.g., 35202-1234567-8" />
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-2">
-                  <Button onClick={handleAddPatient}>
-                    <UserPlus className="mr-2 h-4 w-4" />
-                    Add Patient
+                <div className="flex justify-end pt-2 gap-2">
+                  {editingPatientId && (
+                    <Button variant="outline" onClick={resetForm}>Cancel</Button>
+                  )}
+                  <Button onClick={handleSubmit}>
+                    {editingPatientId ? <><Pencil className="mr-2 h-4 w-4" />Update Patient</> : <><UserRoundPlus className="mr-2 h-4 w-4" />Add Patient</>}
                   </Button>
                 </div>
               </CardContent>
@@ -145,30 +180,42 @@ export default function AddPatientPage() {
                     <CardTitle className="text-lg flex items-center"><List className="mr-2 h-5 w-5" />Registered Patients</CardTitle>
                 </CardHeader>
                 <CardContent>
+                    <div className="relative mb-4">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input
+                            type="text"
+                            placeholder="Search by name, CNIC, or mobile..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="pl-10 bg-accent border-0 focus-visible:ring-primary"
+                        />
+                    </div>
                     <Table>
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Name</TableHead>
-                                <TableHead>Gender</TableHead>
                                 <TableHead>Age</TableHead>
-                                <TableHead>Address</TableHead>
                                 <TableHead>Mobile</TableHead>
                                 <TableHead>CNIC</TableHead>
+                                <TableHead>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {patients.length > 0 ? patients.map(patient => (
+                            {filteredPatients.length > 0 ? filteredPatients.map(patient => (
                                 <TableRow key={patient.id}>
                                     <TableCell>{patient.name}</TableCell>
-                                    <TableCell>{patient.gender}</TableCell>
                                     <TableCell>{patient.age}</TableCell>
-                                    <TableCell>{patient.address}</TableCell>
                                     <TableCell>{patient.mobile}</TableCell>
                                     <TableCell>{patient.cnic}</TableCell>
+                                    <TableCell>
+                                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(patient)}>
+                                            <Pencil className="h-4 w-4"/>
+                                        </Button>
+                                    </TableCell>
                                 </TableRow>
                             )) : (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="text-center">No patients added yet.</TableCell>
+                                    <TableCell colSpan={6} className="text-center">No patients found.</TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
