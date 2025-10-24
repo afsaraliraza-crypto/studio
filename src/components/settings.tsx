@@ -24,13 +24,23 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import ShortExpiryDialog from './short-expiry-dialog';
 
 export default function Settings() {
-  const { showZeroStock, setShowZeroStock, deleteDatabase, settingsPassword, setSettingsPassword } = useAppContext();
+  const { 
+    showZeroStock, setShowZeroStock, 
+    deleteDatabase, 
+    settingsPassword, setSettingsPassword,
+    adminPassword, setAdminPassword
+  } = useAppContext();
   const { toast } = useToast();
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [isShortExpiryDialogOpen, setIsShortExpiryDialogOpen] = useState(false);
-  const [oldPassword, setOldPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [oldSettingsPassword, setOldSettingsPassword] = useState('');
+  const [newSettingsPassword, setNewSettingsPassword] = useState('');
+  const [confirmSettingsPassword, setConfirmSettingsPassword] = useState('');
+
+  const [oldAdminPassword, setOldAdminPassword] = useState('');
+  const [newAdminPassword, setNewAdminPassword] = useState('');
+  const [confirmAdminPassword, setConfirmAdminPassword] = useState('');
+
 
   const handleDelete = () => {
     deleteDatabase();
@@ -41,24 +51,44 @@ export default function Settings() {
     });
   };
 
-  const handleChangePassword = () => {
-    if (oldPassword !== settingsPassword) {
-      toast({ title: 'Error', description: 'Old password is not correct.', variant: 'destructive' });
+  const handleChangeSettingsPassword = () => {
+    if (oldSettingsPassword !== settingsPassword) {
+      toast({ title: 'Error', description: 'Old settings password is not correct.', variant: 'destructive' });
       return;
     }
-    if (newPassword.length < 4) {
-      toast({ title: 'Error', description: 'New password must be at least 4 characters long.', variant: 'destructive' });
+    if (newSettingsPassword.length < 4) {
+      toast({ title: 'Error', description: 'New settings password must be at least 4 characters long.', variant: 'destructive' });
       return;
     }
-    if (newPassword !== confirmPassword) {
-      toast({ title: 'Error', description: 'New passwords do not match.', variant: 'destructive' });
+    if (newSettingsPassword !== confirmSettingsPassword) {
+      toast({ title: 'Error', description: 'New settings passwords do not match.', variant: 'destructive' });
       return;
     }
-    setSettingsPassword(newPassword);
-    toast({ title: 'Success', description: 'Password changed successfully.', className: 'bg-secondary text-secondary-foreground' });
-    setOldPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
+    setSettingsPassword(newSettingsPassword);
+    toast({ title: 'Success', description: 'Settings password changed successfully.', className: 'bg-secondary text-secondary-foreground' });
+    setOldSettingsPassword('');
+    setNewSettingsPassword('');
+    setConfirmSettingsPassword('');
+  }
+  
+  const handleChangeAdminPassword = () => {
+    if (oldAdminPassword !== adminPassword) {
+      toast({ title: 'Error', description: 'Old admin password is not correct.', variant: 'destructive' });
+      return;
+    }
+    if (newAdminPassword.length < 4) {
+      toast({ title: 'Error', description: 'New admin password must be at least 4 characters long.', variant: 'destructive' });
+      return;
+    }
+    if (newAdminPassword !== confirmAdminPassword) {
+      toast({ title: 'Error', description: 'New admin passwords do not match.', variant: 'destructive' });
+      return;
+    }
+    setAdminPassword(newAdminPassword);
+    toast({ title: 'Success', description: 'Admin password changed successfully.', className: 'bg-secondary text-secondary-foreground' });
+    setOldAdminPassword('');
+    setNewAdminPassword('');
+    setConfirmAdminPassword('');
   }
 
   return (
@@ -123,9 +153,7 @@ export default function Settings() {
             </div>
           </CardContent>
         </Card>
-      </div>
 
-      <div className='space-y-8'>
         <Card>
           <CardHeader>
               <CardTitle>Product Status</CardTitle>
@@ -141,28 +169,55 @@ export default function Settings() {
               </div>
           </CardContent>
         </Card>
+      </div>
 
+      <div className='space-y-8'>
         <Card>
             <CardHeader>
-                <CardTitle>Security</CardTitle>
+                <CardTitle>Security - Admin Password</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <h4 className="font-semibold">Change Password</h4>
+              <h4 className="font-semibold">Change Admin Password</h4>
+              <div className='space-y-2'>
+                  <Label htmlFor="old-admin-password">Old Password</Label>
+                  <Input id="old-admin-password" type="password" value={oldAdminPassword} onChange={e => setOldAdminPassword(e.target.value)} />
+              </div>
+              <div className='space-y-2'>
+                  <Label htmlFor="new-admin-password">New Password</Label>
+                  <Input id="new-admin-password" type="password" value={newAdminPassword} onChange={e => setNewAdminPassword(e.target.value)} />
+              </div>
+              <div className='space-y-2'>
+                  <Label htmlFor="confirm-admin-password">Confirm New Password</Label>
+                  <Input id="confirm-admin-password" type="password" value={confirmAdminPassword} onChange={e => setConfirmAdminPassword(e.target.value)} />
+              </div>
+              <Button onClick={handleChangeAdminPassword}>
+                  <KeyRound className="mr-2 h-4 w-4" />
+                  Change Admin Password
+              </Button>
+            </CardContent>
+        </Card>
+        
+        <Card>
+            <CardHeader>
+                <CardTitle>Security - Settings Password</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <h4 className="font-semibold">Change Settings Access Password</h4>
               <div className='space-y-2'>
                   <Label htmlFor="old-password">Old Password</Label>
-                  <Input id="old-password" type="password" value={oldPassword} onChange={e => setOldPassword(e.target.value)} />
+                  <Input id="old-password" type="password" value={oldSettingsPassword} onChange={e => setOldSettingsPassword(e.target.value)} />
               </div>
               <div className='space-y-2'>
                   <Label htmlFor="new-password">New Password</Label>
-                  <Input id="new-password" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+                  <Input id="new-password" type="password" value={newSettingsPassword} onChange={e => setNewSettingsPassword(e.target.value)} />
               </div>
               <div className='space-y-2'>
                   <Label htmlFor="confirm-password">Confirm New Password</Label>
-                  <Input id="confirm-password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
+                  <Input id="confirm-password" type="password" value={confirmSettingsPassword} onChange={e => setConfirmSettingsPassword(e.target.value)} />
               </div>
-              <Button onClick={handleChangePassword}>
+              <Button onClick={handleChangeSettingsPassword}>
                   <KeyRound className="mr-2 h-4 w-4" />
-                  Change Password
+                  Change Settings Password
               </Button>
             </CardContent>
         </Card>

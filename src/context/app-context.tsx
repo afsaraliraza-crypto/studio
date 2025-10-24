@@ -36,6 +36,10 @@ interface AppContextType {
   updateToken: (id: string, token: Omit<Token, 'id'>) => void;
   getNextTokenNo: (doctorId: string) => number;
   deleteOpdData: () => void;
+  isAdminView: boolean;
+  setIsAdminView: React.Dispatch<React.SetStateAction<boolean>>;
+  adminPassword: string;
+  setAdminPassword: React.Dispatch<React.SetStateAction<string>>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -51,6 +55,8 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [tokens, setTokens] = useState<Token[]>([]);
+  const [isAdminView, setIsAdminView] = useState<boolean>(false);
+  const [adminPassword, setAdminPassword] = useState<string>('3833');
   const [isInitialized, setIsInitialized] = useState(false);
 
   const getNextMrn = (currentPatients: Patient[] = patients): string => {
@@ -84,62 +90,31 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
         setProducts(JSON.parse(storedProducts));
       } else {
         setProducts(sampleProducts);
-        localStorage.setItem('products', JSON.stringify(sampleProducts));
       }
 
       const storedShowZeroStock = localStorage.getItem('showZeroStock');
-      if (storedShowZeroStock) {
-        setShowZeroStock(JSON.parse(storedShowZeroStock));
-      }
+      if (storedShowZeroStock) setShowZeroStock(JSON.parse(storedShowZeroStock));
       
       const storedPassword = localStorage.getItem('settingsPassword');
-      if (storedPassword) {
-        setSettingsPassword(JSON.parse(storedPassword));
-      } else {
-        localStorage.setItem('settingsPassword', JSON.stringify('0000'));
-      }
+      if (storedPassword) setSettingsPassword(JSON.parse(storedPassword));
       
       const storedOpdPassword = localStorage.getItem('opdSettingsPassword');
-      if (storedOpdPassword) {
-        setOpdSettingsPassword(JSON.parse(storedOpdPassword));
-      } else {
-        localStorage.setItem('opdSettingsPassword', JSON.stringify('0000'));
-      }
+      if (storedOpdPassword) setOpdSettingsPassword(JSON.parse(storedOpdPassword));
       
       const storedDoctors = localStorage.getItem('doctors');
-      if (storedDoctors) {
-        setDoctors(JSON.parse(storedDoctors));
-      }
+      if (storedDoctors) setDoctors(JSON.parse(storedDoctors));
       
       const storedAddresses = localStorage.getItem('addresses');
-      if (storedAddresses) {
-        setAddresses(JSON.parse(storedAddresses));
-      }
+      if (storedAddresses) setAddresses(JSON.parse(storedAddresses));
 
       const storedPatients = localStorage.getItem('patients');
-      if (storedPatients) {
-        let parsedPatients: Patient[] = JSON.parse(storedPatients);
-        let nextMrnNumber = 1;
-        
-        const updatedPatients = parsedPatients.map(p => {
-          if (!p.mrn) {
-            const mrn = `RMC-${String(nextMrnNumber).padStart(3, '0')}`;
-            nextMrnNumber++;
-            return { ...p, mrn };
-          }
-          const currentMrnNum = parseInt(p.mrn.split('-')[1], 10);
-          if (currentMrnNum >= nextMrnNumber) {
-            nextMrnNumber = currentMrnNum + 1;
-          }
-          return p;
-        });
-        setPatients(updatedPatients);
-      }
+      if (storedPatients) setPatients(JSON.parse(storedPatients));
       
       const storedTokens = localStorage.getItem('tokens');
-      if (storedTokens) {
-        setTokens(JSON.parse(storedTokens));
-      }
+      if (storedTokens) setTokens(JSON.parse(storedTokens));
+
+      const storedAdminPassword = localStorage.getItem('adminPassword');
+      if (storedAdminPassword) setAdminPassword(JSON.parse(storedAdminPassword));
 
     } catch (error) {
       console.error("Failed to access localStorage", error);
@@ -159,11 +134,12 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('addresses', JSON.stringify(addresses));
         localStorage.setItem('patients', JSON.stringify(patients));
         localStorage.setItem('tokens', JSON.stringify(tokens));
+        localStorage.setItem('adminPassword', JSON.stringify(adminPassword));
       } catch (error) {
         console.error("Failed to save to localStorage", error);
       }
     }
-  }, [products, showZeroStock, settingsPassword, opdSettingsPassword, doctors, addresses, patients, tokens, isInitialized]);
+  }, [products, showZeroStock, settingsPassword, opdSettingsPassword, doctors, addresses, patients, tokens, adminPassword, isInitialized]);
 
 
   const importSampleData = () => {
@@ -273,6 +249,10 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
     updateToken,
     getNextTokenNo: (doctorId: string) => getNextTokenNo(doctorId),
     deleteOpdData,
+    isAdminView,
+    setIsAdminView,
+    adminPassword,
+    setAdminPassword,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
