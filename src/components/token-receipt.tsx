@@ -66,8 +66,8 @@ const TokenReceipt = React.forwardRef<HTMLDivElement, TokenReceiptProps>(({ toke
   return (
     <div style={receiptStyle} ref={ref}>
       <div style={headerStyle}>
-        <h2 style={{ margin: 0, fontSize: '16px' }}>Rehmat Medical Center</h2>
-        <p style={{ margin: '2px 0' }}>Chak # 383 JB Toba Tek Singh</p>
+        <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold' }}>REHMAT MEDICAL CENTER</h2>
+        <p style={{ margin: '2px 0' }}>383 JB TOBA TEK SINGH</p>
         <p style={{ margin: '2px 0' }}>rmc383tts@gmail.com</p>
         <p style={{ margin: 0 }}>+92 300 0462383</p>
       </div>
