@@ -18,9 +18,9 @@ export default function ReportsPage() {
   const [startDate, setStartDate] = useState<Date | undefined>(new Date());
   const [endDate, setEndDate] = useState<Date | undefined>(new Date());
   
-  const [selectedDoctor, setSelectedDoctor] = useState<string>('');
-  const [selectedPatient, setSelectedPatient] = useState<string>('');
-  const [selectedAddress, setSelectedAddress] = useState<string>('');
+  const [selectedDoctor, setSelectedDoctor] = useState<string>('all');
+  const [selectedPatient, setSelectedPatient] = useState<string>('all');
+  const [selectedAddress, setSelectedAddress] = useState<string>('all');
 
   const getPatient = (patientId: string): Patient | undefined => patients.find(p => p.id === patientId);
   const getDoctor = (doctorId: string): Doctor | undefined => doctors.find(d => d.id === doctorId);
@@ -33,30 +33,30 @@ export default function ReportsPage() {
       filtered = filtered.filter(token => isWithinInterval(new Date(token.date), interval));
     }
     
-    if (selectedDoctor) {
+    if (selectedDoctor && selectedDoctor !== 'all') {
         filtered = filtered.filter(token => token.doctorId === selectedDoctor);
     }
     
-    if (selectedPatient) {
+    if (selectedPatient && selectedPatient !== 'all') {
         filtered = filtered.filter(token => token.patientId === selectedPatient);
     }
 
-    if (selectedAddress) {
+    if (selectedAddress && selectedAddress !== 'all') {
         const patientsInAddress = patients.filter(p => p.address === selectedAddress).map(p => p.id);
         filtered = filtered.filter(token => patientsInAddress.includes(token.patientId));
     }
 
     return filtered.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [tokens, patients, doctors, startDate, endDate, selectedDoctor, selectedPatient, selectedAddress]);
+  }, [tokens, patients, startDate, endDate, selectedDoctor, selectedPatient, selectedAddress]);
   
   const handlePrint = () => {
     window.print();
   }
 
   const clearFilters = () => {
-      setSelectedDoctor('');
-      setSelectedPatient('');
-      setSelectedAddress('');
+      setSelectedDoctor('all');
+      setSelectedPatient('all');
+      setSelectedAddress('all');
       setStartDate(new Date());
       setEndDate(new Date());
   }
@@ -116,7 +116,7 @@ export default function ReportsPage() {
                             <SelectValue placeholder="Filter by Doctor" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="">All Doctors</SelectItem>
+                            <SelectItem value="all">All Doctors</SelectItem>
                             {doctors.map(doc => <SelectItem key={doc.id} value={doc.id}>{doc.name}</SelectItem>)}
                         </SelectContent>
                     </Select>
@@ -128,7 +128,7 @@ export default function ReportsPage() {
                             <SelectValue placeholder="Filter by Patient" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="">All Patients</SelectItem>
+                            <SelectItem value="all">All Patients</SelectItem>
                             {patients.map(p => <SelectItem key={p.id} value={p.id}>{p.mrn} - {p.name}</SelectItem>)}
                         </SelectContent>
                     </Select>
@@ -140,7 +140,7 @@ export default function ReportsPage() {
                             <SelectValue placeholder="Filter by Address" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="">All Addresses</SelectItem>
+                            <SelectItem value="all">All Addresses</SelectItem>
                             {addresses.map(addr => <SelectItem key={addr.id} value={addr.location}>{addr.location}</SelectItem>)}
                         </SelectContent>
                     </Select>
