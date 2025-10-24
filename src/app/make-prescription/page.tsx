@@ -69,10 +69,8 @@ export default function MakePrescriptionPage() {
   return (
     <>
       <Card className="shadow-lg rounded-xl mb-8">
-        <CardHeader>
-          <CardTitle>Patient Search</CardTitle>
-        </CardHeader>
-        <CardContent>
+        <CardHeader className="flex flex-row items-center justify-between py-3">
+          <CardTitle className="text-lg">Patient Search</CardTitle>
           <div className="flex w-full max-w-sm items-center space-x-2">
             <Input
               type="text"
@@ -80,13 +78,12 @@ export default function MakePrescriptionPage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              className="h-12 text-lg"
             />
-            <Button type="submit" onClick={handleSearch} size="lg" className="h-12">
-              <Search className="mr-2 h-5 w-5" /> Search
+            <Button type="submit" onClick={handleSearch}>
+              <Search className="mr-2 h-4 w-4" /> Search
             </Button>
           </div>
-        </CardContent>
+        </CardHeader>
       </Card>
       
       <Card className="shadow-lg rounded-xl">
