@@ -1,9 +1,11 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Inter } from 'next/font/google';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import { AppContextProvider } from '@/context/app-context';
+import MainNav from '@/components/main-nav';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
@@ -26,7 +28,14 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased h-full', inter.variable)}>
         <AppContextProvider>
-          {children}
+          <div className="min-h-screen bg-background p-4 sm:p-8">
+            <div className="max-w-7xl mx-auto">
+              <MainNav />
+              <main>
+                {children}
+              </main>
+            </div>
+          </div>
           <Toaster />
         </AppContextProvider>
       </body>

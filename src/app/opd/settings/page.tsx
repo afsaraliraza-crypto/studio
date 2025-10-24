@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -9,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { KeyRound, Plus, UserPlus, Home, List, Trash2 } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import Link from 'next/link';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -319,20 +319,17 @@ export default function OpdSettingsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-background p-4 sm:p-8">
-      <div className="max-w-7xl mx-auto">
-        <header className="mb-8">
-            <Button asChild variant="outline"><Link href="/"> &larr; Back to Home</Link></Button>
-            <h1 className="text-3xl font-bold text-foreground mt-4">OPD System Settings</h1>
-            <p className="text-muted-foreground">Manage doctors, addresses, and security settings for the OPD system.</p>
-        </header>
+    <>
+      <header className="mb-8">
+          <h1 className="text-3xl font-bold text-foreground mt-4">OPD System Settings</h1>
+          <p className="text-muted-foreground">Manage doctors, addresses, and security settings for the OPD system.</p>
+      </header>
 
-        {!isOpdSettingsAuthenticated ? (
-          <OpdSettingsPasswordDialog onSuccess={handlePasswordSuccess} />
-        ) : (
-          <OpdSettings />
-        )}
-      </div>
-    </main>
+      {!isOpdSettingsAuthenticated ? (
+        <OpdSettingsPasswordDialog onSuccess={handlePasswordSuccess} />
+      ) : (
+        <OpdSettings />
+      )}
+    </>
   );
 }

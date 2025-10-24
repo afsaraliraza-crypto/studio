@@ -2,7 +2,6 @@
 'use client';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
-import Link from 'next/link';
 import { useAppContext } from '@/context/app-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -173,155 +172,150 @@ export default function AddTokenPage() {
 
 
   return (
-    <main className="min-h-screen bg-background p-4 sm:p-8">
-      <div className="max-w-7xl mx-auto">
-        <header className="mb-8">
-          <Button asChild variant="outline">
-            <Link href="/"> &larr; Back to Home</Link>
-          </Button>
-          <h1 className="text-3xl font-bold text-foreground mt-4">{editingToken ? 'Edit Token' : 'Add New Token'}</h1>
-          <p className="text-muted-foreground">Generate a new OPD token and record patient vitals.</p>
-        </header>
+    <>
+      <header className="mb-8">
+        <h1 className="text-3xl font-bold text-foreground mt-4">{editingToken ? 'Edit Token' : 'Add New Token'}</h1>
+        <p className="text-muted-foreground">Generate a new OPD token and record patient vitals.</p>
+      </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Token Information</CardTitle>
+              <CardDescription>Fill in the patient's vitals.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="date">Date & Time</Label>
+                  <Input id="date" value={editingToken ? format(new Date(editingToken.date), 'PPP p') : format(currentTime, 'PPP p')} readOnly className="bg-muted" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="tokenNo">Token No.</Label>
+                  <Input id="tokenNo" value={editingToken ? editingToken.tokenNo : (nextTokenNo || '')} readOnly className="bg-muted" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="doctorId">Doctor</Label>
+                  <Select onValueChange={(value) => handleSelectChange('doctorId', value)} value={formData.doctorId} disabled={!!editingToken}>
+                      <SelectTrigger id="doctorId" ref={doctorRef}>
+                          <SelectValue placeholder="Select doctor" />
+                      </SelectTrigger>
+                      <SelectContent>
+                          {doctors.map((doc) => (
+                              <SelectItem key={doc.id} value={doc.id}>{doc.name} - {doc.specialty}</SelectItem>
+                          ))}
+                      </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="patientId">Patient</Label>
+                  <Select onValueChange={(value) => handleSelectChange('patientId', value)} value={formData.patientId}>
+                      <SelectTrigger id="patientId" ref={patientRef}>
+                          <SelectValue placeholder="Select patient" />
+                      </SelectTrigger>
+                      <SelectContent>
+                          {sortedPatients.map((p) => (
+                              <SelectItem key={p.id} value={p.id}>{p.mrn} - {p.name}</SelectItem>
+                          ))}
+                      </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="bp">BP</Label>
+                  <Input id="bp" value={formData.bp} onChange={handleInputChange} placeholder="e.g., 120/80" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="pulse">Pulse (/min)</Label>
+                  <Input id="pulse" value={formData.pulse} onChange={handleInputChange} placeholder="e.g., 72" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="temp">Temp (°F)</Label>
+                  <Input id="temp" type="number" value={formData.temp || ''} onChange={handleInputChange} placeholder="e.g., 98.6" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="heightWeight">Height/Weight</Label>
+                  <Input id="heightWeight" value={formData.heightWeight} onChange={handleInputChange} placeholder="e.g., 5'8'' / 70kg" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="spo2">SP02 (%)</Label>
+                  <Input id="spo2" type="number" value={formData.spo2 || ''} onChange={handleInputChange} placeholder="e.g., 98" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="rbs">RBS (mg/dL)</Label>
+                  <Input id="rbs" type="number" value={formData.rbs || ''} onChange={handleInputChange} placeholder="e.g., 100" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="hb">Hb (g/dL)</Label>
+                  <Input id="hb" type="number" value={formData.hb || ''} onChange={handleInputChange} placeholder="e.g., 14" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="uricAcid">Uric Acid (mg/dL)</Label>
+                  <Input id="uricAcid" type="number" value={formData.uricAcid || ''} onChange={handleInputChange} placeholder="e.g., 5.5" />
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-2 gap-2">
+                {editingToken && (
+                  <Button variant="outline" onClick={resetForm}>Cancel</Button>
+                )}
+                <Button onClick={handleSubmit} ref={submitRef}>
+                  {editingToken ? <><Pencil className="mr-2 h-4 w-4" />Update Token</> : <><Ticket className="mr-2 h-4 w-4" />Generate Token</>}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Token Information</CardTitle>
-                <CardDescription>Fill in the patient's vitals.</CardDescription>
+                  <CardTitle className="text-lg flex items-center"><List className="mr-2 h-5 w-5" />Generated Tokens (Today)</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="date">Date & Time</Label>
-                    <Input id="date" value={editingToken ? format(new Date(editingToken.date), 'PPP p') : format(currentTime, 'PPP p')} readOnly className="bg-muted" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="tokenNo">Token No.</Label>
-                    <Input id="tokenNo" value={editingToken ? editingToken.tokenNo : (nextTokenNo || '')} readOnly className="bg-muted" />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="doctorId">Doctor</Label>
-                    <Select onValueChange={(value) => handleSelectChange('doctorId', value)} value={formData.doctorId} disabled={!!editingToken}>
-                        <SelectTrigger id="doctorId" ref={doctorRef}>
-                            <SelectValue placeholder="Select doctor" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {doctors.map((doc) => (
-                                <SelectItem key={doc.id} value={doc.id}>{doc.name} - {doc.specialty}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="patientId">Patient</Label>
-                    <Select onValueChange={(value) => handleSelectChange('patientId', value)} value={formData.patientId}>
-                        <SelectTrigger id="patientId" ref={patientRef}>
-                            <SelectValue placeholder="Select patient" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {sortedPatients.map((p) => (
-                                <SelectItem key={p.id} value={p.id}>{p.mrn} - {p.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="bp">BP</Label>
-                    <Input id="bp" value={formData.bp} onChange={handleInputChange} placeholder="e.g., 120/80" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="pulse">Pulse (/min)</Label>
-                    <Input id="pulse" value={formData.pulse} onChange={handleInputChange} placeholder="e.g., 72" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="temp">Temp (°F)</Label>
-                    <Input id="temp" type="number" value={formData.temp || ''} onChange={handleInputChange} placeholder="e.g., 98.6" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="heightWeight">Height/Weight</Label>
-                    <Input id="heightWeight" value={formData.heightWeight} onChange={handleInputChange} placeholder="e.g., 5'8'' / 70kg" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="spo2">SP02 (%)</Label>
-                    <Input id="spo2" type="number" value={formData.spo2 || ''} onChange={handleInputChange} placeholder="e.g., 98" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="rbs">RBS (mg/dL)</Label>
-                    <Input id="rbs" type="number" value={formData.rbs || ''} onChange={handleInputChange} placeholder="e.g., 100" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="hb">Hb (g/dL)</Label>
-                    <Input id="hb" type="number" value={formData.hb || ''} onChange={handleInputChange} placeholder="e.g., 14" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="uricAcid">Uric Acid (mg/dL)</Label>
-                    <Input id="uricAcid" type="number" value={formData.uricAcid || ''} onChange={handleInputChange} placeholder="e.g., 5.5" />
-                  </div>
-                </div>
-
-                <div className="flex justify-end pt-2 gap-2">
-                  {editingToken && (
-                    <Button variant="outline" onClick={resetForm}>Cancel</Button>
-                  )}
-                  <Button onClick={handleSubmit} ref={submitRef}>
-                    {editingToken ? <><Pencil className="mr-2 h-4 w-4" />Update Token</> : <><Ticket className="mr-2 h-4 w-4" />Generate Token</>}
-                  </Button>
-                </div>
+              <CardContent>
+                  <Table>
+                      <TableHeader>
+                          <TableRow>
+                              <TableHead className='py-1'>Token #</TableHead>
+                              <TableHead className='py-1'>MR #</TableHead>
+                              <TableHead className='py-1'>Patient</TableHead>
+                              <TableHead className='py-1'>Doctor</TableHead>
+                              <TableHead className='py-1 text-right'>Actions</TableHead>
+                          </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                          {sortedTokens.length > 0 ? sortedTokens.map(token => {
+                              const patient = getPatient(token.patientId);
+                              const doctor = doctors.find(d => d.id === token.doctorId);
+                              return (
+                              <TableRow key={token.id}>
+                                  <TableCell className='py-0.5 font-bold'>{token.tokenNo}</TableCell>
+                                  <TableCell className='py-0.5 whitespace-nowrap'>{patient?.mrn}</TableCell>
+                                  <TableCell className='py-0.5 whitespace-nowrap'>{patient?.name}</TableCell>
+                                  <TableCell className='py-0.5 whitespace-nowrap'>{doctor?.name}</TableCell>
+                                  <TableCell className='py-0.5 text-right'>
+                                    <div className='flex justify-end items-center'>
+                                      <Button variant="ghost" size="icon" className="h-7" onClick={() => handlePrintClick(token)}>
+                                          <Printer className="h-4 w-4"/>
+                                      </Button>
+                                      <Button variant="ghost" size="icon" className="h-7" onClick={() => handleEditClick(token)}>
+                                          <Pencil className="h-4 w-4"/>
+                                      </Button>
+                                    </div>
+                                  </TableCell>
+                              </TableRow>
+                          )}) : (
+                              <TableRow>
+                                  <TableCell colSpan={5} className="text-center">No tokens generated today.</TableCell>
+                              </TableRow>
+                          )}
+                      </TableBody>
+                  </Table>
               </CardContent>
-            </Card>
-          </div>
-
-          <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                    <CardTitle className="text-lg flex items-center"><List className="mr-2 h-5 w-5" />Generated Tokens (Today)</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead className='py-1'>Token #</TableHead>
-                                <TableHead className='py-1'>MR #</TableHead>
-                                <TableHead className='py-1'>Patient</TableHead>
-                                <TableHead className='py-1'>Doctor</TableHead>
-                                <TableHead className='py-1 text-right'>Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {sortedTokens.length > 0 ? sortedTokens.map(token => {
-                                const patient = getPatient(token.patientId);
-                                const doctor = doctors.find(d => d.id === token.doctorId);
-                                return (
-                                <TableRow key={token.id}>
-                                    <TableCell className='py-0.5 font-bold'>{token.tokenNo}</TableCell>
-                                    <TableCell className='py-0.5 whitespace-nowrap'>{patient?.mrn}</TableCell>
-                                    <TableCell className='py-0.5 whitespace-nowrap'>{patient?.name}</TableCell>
-                                    <TableCell className='py-0.5 whitespace-nowrap'>{doctor?.name}</TableCell>
-                                    <TableCell className='py-0.5 text-right'>
-                                      <div className='flex justify-end items-center'>
-                                        <Button variant="ghost" size="icon" className="h-7" onClick={() => handlePrintClick(token)}>
-                                            <Printer className="h-4 w-4"/>
-                                        </Button>
-                                        <Button variant="ghost" size="icon" className="h-7" onClick={() => handleEditClick(token)}>
-                                            <Pencil className="h-4 w-4"/>
-                                        </Button>
-                                      </div>
-                                    </TableCell>
-                                </TableRow>
-                            )}) : (
-                                <TableRow>
-                                    <TableCell colSpan={5} className="text-center">No tokens generated today.</TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
-          </div>
+          </Card>
         </div>
       </div>
       {tokenToPrint && (
@@ -333,10 +327,6 @@ export default function AddTokenPage() {
           />
         </div>
       )}
-    </main>
+    </>
   );
 }
-
-    
-
-    
