@@ -59,7 +59,7 @@ export default function MainNav() {
           variant="ghost"
           onClick={() => handleNavigation('/')}
           className={cn(
-            "flex items-center justify-center w-full h-full text-sm font-medium text-primary-foreground hover:bg-blue-800 hover:text-primary-foreground",
+            "flex items-center justify-center w-full h-full text-sm font-medium text-primary-foreground hover:bg-white hover:text-blue-900",
             activeTab === 'product-list' && 'bg-blue-800'
           )}
         >
@@ -70,7 +70,7 @@ export default function MainNav() {
           variant="ghost"
           onClick={() => handleNavigation('/make-prescription')}
           className={cn(
-            "flex items-center justify-center w-full h-full text-sm font-medium text-primary-foreground hover:bg-blue-800 hover:text-primary-foreground",
+            "flex items-center justify-center w-full h-full text-sm font-medium text-primary-foreground hover:bg-white hover:text-blue-900",
             activeTab === 'make-prescription' && 'bg-blue-800'
           )}
         >
@@ -83,7 +83,7 @@ export default function MainNav() {
             <Button
               variant="ghost"
               className={cn(
-                "flex items-center justify-center w-full h-full text-sm font-medium text-primary-foreground hover:bg-blue-800 hover:text-primary-foreground data-[state=open]:bg-blue-800",
+                "flex items-center justify-center w-full h-full text-sm font-medium text-primary-foreground hover:bg-white hover:text-blue-900 data-[state=open]:bg-blue-800",
                 activeTab === 'opd-system' && 'bg-blue-800'
               )}
             >
@@ -114,7 +114,7 @@ export default function MainNav() {
           variant="ghost"
           onClick={() => handleNavigation('/settings')}
           className={cn(
-            "flex items-center justify-center w-full h-full text-sm font-medium text-primary-foreground hover:bg-blue-800 hover:text-primary-foreground",
+            "flex items-center justify-center w-full h-full text-sm font-medium text-primary-foreground hover:bg-white hover:text-blue-900",
             activeTab === 'settings' && 'bg-blue-800'
           )}
         >
