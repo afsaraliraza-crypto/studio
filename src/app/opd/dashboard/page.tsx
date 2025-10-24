@@ -36,22 +36,12 @@ export default function OpdDashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Registered Patients</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Today's Date</CardTitle>
+            <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{dashboardStats.totalRegisteredPatients}</div>
-            <p className="text-xs text-muted-foreground">Total patients in the system</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Today's Patients</CardTitle>
-            <Ticket className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{dashboardStats.totalTodayPatients}</div>
-            <p className="text-xs text-muted-foreground">Tokens generated today</p>
+            <div className="text-2xl font-bold">{dashboardStats.todayDate}</div>
+            <p className="text-xs text-muted-foreground">Current date</p>
           </CardContent>
         </Card>
         <Card>
@@ -66,12 +56,22 @@ export default function OpdDashboardPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Today's Date</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Today's Patients</CardTitle>
+            <Ticket className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{dashboardStats.todayDate}</div>
-            <p className="text-xs text-muted-foreground">Current date</p>
+            <div className="text-2xl font-bold">{dashboardStats.totalTodayPatients}</div>
+            <p className="text-xs text-muted-foreground">Tokens generated today</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Registered Patients</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{dashboardStats.totalRegisteredPatients}</div>
+            <p className="text-xs text-muted-foreground">Total patients in the system</p>
           </CardContent>
         </Card>
       </div>
