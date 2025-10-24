@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -102,5 +103,23 @@ body {
     left: 0;
     top: 0;
     width: 100%;
+  }
+  .non-printable {
+    display: none;
+  }
+
+  @page {
+    size: landscape;
+    margin: 1cm;
+  }
+
+  #reports-page .print-container {
+    position: static;
+  }
+  #reports-page table {
+    font-size: 10px;
+  }
+  #reports-page th, #reports-page td {
+    padding: 2px 4px;
   }
 }
