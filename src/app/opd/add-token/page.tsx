@@ -36,13 +36,14 @@ export default function AddTokenPage() {
   const [nextTokenNo, setNextTokenNo] = useState(0);
   const [editingToken, setEditingToken] = useState<Token | null>(null);
   const [tokenToPrint, setTokenToPrint] = useState<Token | null>(null);
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [currentTime, setCurrentTime] = useState<Date | null>(null);
   
   const doctorRef = useRef<HTMLButtonElement>(null);
   const patientRef = useRef<HTMLButtonElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    setCurrentTime(new Date());
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 1000);
@@ -189,13 +190,12 @@ export default function AddTokenPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="date">Date & Time</Label>
-                  <Input id="date" value={editingToken ? format(new Date(editingToken.date), 'PPP p') : format(currentTime, 'PPP p')} readOnly className="bg-muted" />
+                  <Input id="date" value={editingToken ? format(new Date(editingToken.date), 'PPP p') : (currentTime ? format(currentTime, 'PPP p') : '')} readOnly className="bg-muted" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="tokenNo">Token No.</Label>
                   <Input id="tokenNo" value={editingToken ? editingToken.tokenNo : (nextTokenNo || '')} readOnly className="bg-muted" />
                 </div>
-
                 <div className="space-y-2">
                   <Label htmlFor="doctorId">Doctor</Label>
                   <Select onValueChange={(value) => handleSelectChange('doctorId', value)} value={formData.doctorId} disabled={!!editingToken}>

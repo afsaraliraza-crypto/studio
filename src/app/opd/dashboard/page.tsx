@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAppContext } from '@/context/app-context';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Ticket, Calendar, Clock } from 'lucide-react';
@@ -9,6 +9,11 @@ import { format } from 'date-fns';
 
 export default function OpdDashboardPage() {
   const { patients, tokens } = useAppContext();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const dashboardStats = useMemo(() => {
     const today = format(new Date(), 'yyyy-MM-dd');
@@ -25,6 +30,11 @@ export default function OpdDashboardPage() {
       firstTokenTime,
     };
   }, [patients, tokens]);
+  
+  if (!isClient) {
+    return null;
+  }
+
 
   return (
     <>
