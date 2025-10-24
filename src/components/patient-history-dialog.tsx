@@ -61,9 +61,6 @@ export default function PatientHistoryDialog({ isOpen, onOpenChange, historyData
                     <h4 className="font-bold text-lg mb-2 border-b pb-1">Patient Details</h4>
                     <InfoRow label="Name" value={patient.name} />
                     <InfoRow label="Age / Gender" value={`${patient.age} / ${patient.gender}`} />
-                    <InfoRow label="Address" value={patient.address} />
-                    <InfoRow label="Mobile" value={patient.mobile} />
-                    <InfoRow label="CNIC" value={patient.cnic} />
                 </div>
             </div>
 
