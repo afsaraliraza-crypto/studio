@@ -4,27 +4,23 @@
 import { useState, useMemo } from 'react';
 import { useAppContext } from '@/context/app-context';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DatePicker } from '@/components/ui/date-picker';
-import { Printer, FileText } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Printer, FileText, X } from 'lucide-react';
 import { format, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 import type { Patient, Doctor, Token } from '@/lib/types';
 
-type FilterState = {
-  [key: string]: string;
-};
 
 export default function ReportsPage() {
-  const { tokens, patients, doctors } = useAppContext();
+  const { tokens, patients, doctors, addresses } = useAppContext();
   const [startDate, setStartDate] = useState<Date | undefined>(new Date());
   const [endDate, setEndDate] = useState<Date | undefined>(new Date());
-  const [filters, setFilters] = useState<FilterState>({});
-
-  const handleFilterChange = (column: string, value: string) => {
-    setFilters(prev => ({ ...prev, [column]: value }));
-  };
+  
+  const [selectedDoctor, setSelectedDoctor] = useState<string>('');
+  const [selectedPatient, setSelectedPatient] = useState<string>('');
+  const [selectedAddress, setSelectedAddress] = useState<string>('');
 
   const getPatient = (patientId: string): Patient | undefined => patients.find(p => p.id === patientId);
   const getDoctor = (doctorId: string): Doctor | undefined => doctors.find(d => d.id === doctorId);
@@ -36,42 +32,36 @@ export default function ReportsPage() {
       const interval = { start: startOfDay(startDate), end: endOfDay(endDate) };
       filtered = filtered.filter(token => isWithinInterval(new Date(token.date), interval));
     }
+    
+    if (selectedDoctor) {
+        filtered = filtered.filter(token => token.doctorId === selectedDoctor);
+    }
+    
+    if (selectedPatient) {
+        filtered = filtered.filter(token => token.patientId === selectedPatient);
+    }
 
-    return filtered.filter(token => {
-      const patient = getPatient(token.patientId);
-      const doctor = getDoctor(token.doctorId);
+    if (selectedAddress) {
+        const patientsInAddress = patients.filter(p => p.address === selectedAddress).map(p => p.id);
+        filtered = filtered.filter(token => patientsInAddress.includes(token.patientId));
+    }
 
-      if (!patient || !doctor) return false;
-      
-      const rowData = {
-        tokenNo: String(token.tokenNo),
-        date: format(new Date(token.date), 'dd/MM/yyyy'),
-        mrn: patient.mrn,
-        patient: patient.name,
-        doctor: doctor.name,
-        bp: token.bp,
-        pulse: token.pulse,
-        temp: String(token.temp),
-        spo2: String(token.spo2),
-        heightWeight: token.heightWeight,
-        rbs: String(token.rbs),
-        hb: String(token.hb),
-        uricAcid: String(token.uricAcid),
-        address: patient.address,
-      };
-
-      return Object.entries(filters).every(([key, value]) => {
-        const rowValue = rowData[key as keyof typeof rowData];
-        return rowValue?.toLowerCase().includes(value.toLowerCase());
-      });
-    }).sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [tokens, patients, doctors, startDate, endDate, filters]);
+    return filtered.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [tokens, patients, doctors, startDate, endDate, selectedDoctor, selectedPatient, selectedAddress]);
   
   const handlePrint = () => {
     window.print();
   }
 
-  const columns: { key: keyof FilterState; label: string }[] = [
+  const clearFilters = () => {
+      setSelectedDoctor('');
+      setSelectedPatient('');
+      setSelectedAddress('');
+      setStartDate(new Date());
+      setEndDate(new Date());
+  }
+
+  const columns: { key: string; label: string }[] = [
     { key: 'tokenNo', label: 'Token #' },
     { key: 'date', label: 'Date' },
     { key: 'mrn', label: 'MR #' },
@@ -107,14 +97,58 @@ export default function ReportsPage() {
                 Print Report
               </Button>
             </div>
-            <div className="flex items-center gap-4 pt-4">
+            <div className="flex flex-wrap items-end gap-4 pt-4">
               <div className="flex items-center gap-2">
-                <label htmlFor="start-date" className="text-sm font-medium">Start Date:</label>
-                <DatePicker date={startDate} setDate={setStartDate} />
+                <div>
+                    <label htmlFor="start-date" className="text-sm font-medium">Start Date:</label>
+                    <DatePicker date={startDate} setDate={setStartDate} />
+                </div>
+                <div>
+                    <label htmlFor="end-date" className="text-sm font-medium">End Date:</label>
+                    <DatePicker date={endDate} setDate={setEndDate} />
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <label htmlFor="end-date" className="text-sm font-medium">End Date:</label>
-                <DatePicker date={endDate} setDate={setEndDate} />
+              <div className="flex items-end gap-2">
+                <div>
+                    <label className="text-sm font-medium">Doctor</label>
+                    <Select value={selectedDoctor} onValueChange={setSelectedDoctor}>
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Filter by Doctor" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="">All Doctors</SelectItem>
+                            {doctors.map(doc => <SelectItem key={doc.id} value={doc.id}>{doc.name}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
+                 <div>
+                    <label className="text-sm font-medium">Patient</label>
+                    <Select value={selectedPatient} onValueChange={setSelectedPatient}>
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Filter by Patient" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="">All Patients</SelectItem>
+                            {patients.map(p => <SelectItem key={p.id} value={p.id}>{p.mrn} - {p.name}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
+                 <div>
+                    <label className="text-sm font-medium">Address</label>
+                    <Select value={selectedAddress} onValueChange={setSelectedAddress}>
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Filter by Address" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="">All Addresses</SelectItem>
+                            {addresses.map(addr => <SelectItem key={addr.id} value={addr.location}>{addr.location}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
+                <Button variant="outline" onClick={clearFilters} className="h-10">
+                    <X className="mr-2 h-4 w-4" />
+                    Clear Filters
+                </Button>
               </div>
             </div>
         </CardHeader>
@@ -124,18 +158,6 @@ export default function ReportsPage() {
               <TableHeader>
                 <TableRow>
                   {columns.map(col => <TableHead key={col.key}>{col.label}</TableHead>)}
-                </TableRow>
-                <TableRow className="non-printable">
-                  {columns.map(col => (
-                    <TableHead key={`${col.key}-filter`} className="p-1">
-                      <Input
-                        placeholder={`Filter ${col.label}...`}
-                        value={filters[col.key] || ''}
-                        onChange={(e) => handleFilterChange(col.key, e.target.value)}
-                        className="h-8"
-                      />
-                    </TableHead>
-                  ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
