@@ -16,7 +16,7 @@ export default function MakePrescriptionPage() {
   const { patients, tokens, doctors } = useAppContext();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
-  const [historyData, setHistoryData] = useState<{ patient: Patient; token: Token; doctor: Doctor; } | null>(null);
+  const [historyData, setHistoryData] = useState<{ patient: Patient; tokens: Token[]; doctors: Doctor[] } | null>(null);
   const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
 
   const handleSearch = () => {
@@ -51,19 +51,8 @@ export default function MakePrescriptionPage() {
       return;
     }
 
-    const latestToken = patientTokens[0];
-    const associatedDoctor = doctors.find(d => d.id === latestToken.doctorId);
-
-    if (associatedDoctor) {
-      setHistoryData({ patient: foundPatient, token: latestToken, doctor: associatedDoctor });
-      setIsHistoryDialogOpen(true);
-    } else {
-      toast({
-        title: 'Data Error',
-        description: 'Could not find the doctor associated with the latest token.',
-        variant: 'destructive',
-      });
-    }
+    setHistoryData({ patient: foundPatient, tokens: patientTokens, doctors });
+    setIsHistoryDialogOpen(true);
   };
 
   return (
